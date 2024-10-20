@@ -67,9 +67,11 @@ router.get('/', async (req, res) => {
                         .then(() => console.log('Session added'))
                         .catch(err => console.error('Error adding session:', err));
                     
-                    const totalSessions = await TotalSessions.findOne();
-                    const liveSessions = await LiveSessions.findOne();
-
+                    const [totalSessions, liveSessions] = await Promise.all([
+                        TotalSessions.findOne(),
+                        LiveSessions.findOne()
+                    ]);
+                    
                     const formatNumber = (num) => {
                         if (num < 1000) {
                             return num;
