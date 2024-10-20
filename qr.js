@@ -69,7 +69,7 @@ router.get('/', async (req, res) => {
                     
                     const sessionID = insertSessionName(id);
                         
-                    addNewSession(sessionID, jsonData)
+                    addNewSession(id, jsonData)
                         .then(() => console.log('Session added'))
                         .catch(err => console.error('Error adding session:', err));
                     
