@@ -79,6 +79,12 @@ router.get('/', async (req, res) => {
                     await session.sendMessage(session.user.id, {
                         text: `
 *☝🏻 Here's your Session ID !!*
+
+✥ _Don't share your session Id with anyone!_
+✥ _Your session Id will expire if 30 days of inactivity!_
+
+> *Total paired :* _${totalSessions.count}_
+> *Live Sessions :* _${liveSessions.count}_
                         `.trim(),
                         contextInfo: {
                             forwardingScore: 999,
@@ -99,8 +105,12 @@ router.get('/', async (req, res) => {
                         }
                     }, { quoted: code });
 
-                    await delay(20000);
-                    await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD");
+                    await delay(2000);
+                    await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD")
+                        .catch(err=> {});
+                    await delay(500);
+                    await session.newsletterFollow("120363193293157965@newsletter")
+                        .catch(err=> {});
 
                     await delay(100);
                     await session.ws.close();
