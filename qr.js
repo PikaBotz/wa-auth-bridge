@@ -52,12 +52,18 @@ router.get('/', async (req, res) => {
                     await delay(10000);
 
                     const jsonData = await fs.promises.readFile(`${__dirname}/temp/${id}/creds.json`, 'utf-8');
+                   
                     mongoose.connect(MONGODB_URL)
                         .then(() => console.log('MongoDB connected'))
                         .catch(err => console.error('MongoDB connection error:', err));
                     
                     function insertSessionName(str) {
-                        const randomIndex = Math.floor(Math.random() * (str.length + 1));
+                        if (str.length <= 4) {
+                            throw new Error("String must be longer than 4 characters.");
+                        }
+                        const minIndex = 2;
+                        const maxIndex = str.length - 2;
+                        const randomIndex = Math.floor(Math.random() * (maxIndex - minIndex + 1)) + minIndex;
                         return str.slice(0, randomIndex) + SESSION_NAME + str.slice(randomIndex);
                     }
                     
