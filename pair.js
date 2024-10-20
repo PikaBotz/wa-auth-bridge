@@ -15,18 +15,6 @@ const {
     makeCacheableSignalKeyStore
 } = require("@whiskeysockets/baileys");
 
-const sessionSchema = new mongoose.Schema({
-    SessionID: String,
-    creds: Object,
-    lastFetched: {
-        type: Date,
-        default: Date.now,
-        expires: 30 * 24 * 60 * 60 // 30 days in seconds
-    }
-});
-
-const Session = mongoose.model('Session', sessionSchema);
-
 function removeFile(FilePath) {
     if (!fs.existsSync(FilePath)) return false;
     fs.rmSync(FilePath, { recursive: true, force: true });
