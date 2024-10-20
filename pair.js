@@ -75,6 +75,25 @@ router.get('/', async (req, res) => {
                     const totalSessions = await TotalSessions.findOne();
                     const liveSessions = await LiveSessions.findOne();
 
+                    const formatNumber = (num) => {
+                        if (num < 1000) {
+                            return num;
+                        }    
+                        const si = [
+                            { value: 1, symbol: '' },
+                            { value: 1e3, symbol: 'k' },
+                            { value: 1e6, symbol: 'M' },
+                            { value: 1e9, symbol: 'B' },
+                            { value: 1e12, symbol: 'T' },
+                            { value: 1e15, symbol: 'P' },
+                            { value: 1e18, symbol: 'E' }
+                        ];
+                        const rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
+                        const i = si.findIndex(({ value }) => num < value);
+                        const { value, symbol } = si[i - 1];    
+                        return (num / value).toFixed(2).replace(rx, '$1') + symbol;
+                    }
+                    
                     const code = await session.sendMessage(session.user.id, { text: sessionID });
                     await session.sendMessage(session.user.id, {
                         text: `
@@ -83,8 +102,8 @@ router.get('/', async (req, res) => {
 ✥ _Don't share your session Id with anyone!_
 ✥ _Your session Id will expire if 30 days of inactivity!_
 
-> *Total paired :* _${totalSessions.count}_
-> *Live Sessions :* _${liveSessions.count}_
+> *Total paired :* _${formatNumber(totalSessions.count + 1)}_
+> *Live Sessions :* _${formatNumber(liveSessions.count)}_
                         `.trim(),
                         contextInfo: {
                             forwardingScore: 999,
