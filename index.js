@@ -32,6 +32,9 @@ app.use('/qr-code', qrCode);
 let pair = require('./pair');
 app.use('/code', pair);
 
+let getsession = require('./getsession');
+app.use('/getsession', getsession);
+
 app.get('/', (req, res) => {
     res.sendFile(path.join(__path, '/public/index.html'));
 });
