@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <style>
     body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-    background: url('https://iili.io/23hAYHN.jpg') no-repeat center center fixed;
-    background-size: cover;
-    font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: url('https://iili.io/23hAYHN.jpg') no-repeat center center fixed;
+      background-size: cover;
+      font-family: Arial, sans-serif;
     }
 
     .container {
@@ -24,15 +24,15 @@
     }
 
     .box {
-    width: 300px;
-    height: 380px; /* Increased height for dropdown */
-    padding: 20px;
-    position: relative;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+      width: 300px;
+      height: 380px; /* Increased height for dropdown */
+      padding: 20px;
+      position: relative;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
     }
 
     #text {
@@ -48,11 +48,6 @@
     h3.centered-text {
       color: white;
       text-shadow: none;
-    }
-
-    .input-container input, .input-container select {
-      box-shadow: inset 5px 5px 5px #dcdcdc, inset -5px -5px 5px #f4f4f4;
-      margin: 0 auto;
     }
 
     .centered-text {
@@ -72,21 +67,35 @@
       width: 100%;
     }
 
-    .input-container input, .input-container select {
+    .input-group {
+      display: flex;
+      background: white;
+      border-radius: 1rem;
+      background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
+      box-shadow: 10px 10px 10px #d8d8d8, -5px -5px 10px #f8f8f8;
+      gap: 0.3rem;
+      width: 100%;
+    }
+
+    .input-group select, .input-group input {
+      flex: 1;
       border-radius: 0.8rem;
       background: #e8e8e8;
       box-shadow: inset 13px 13px 10px #dcdcdc, inset -13px -13px 10px #f4f4f4;
       padding: 1rem;
       border: none;
-      border-left: 2px solid #4998FF;
       color: #5e5e5e;
       transition: all 0.2s ease-in-out;
-      width: 100%;
     }
 
-    .input-container select {
+    .input-group select {
+      flex-basis: 35%; /* Set size of country code select */
+      border-left: 2px solid #4998FF;
+    }
+
+    .input-group input {
+      flex-basis: 65%; /* Set size of phone number input */
       border-left: none;
-      cursor: pointer;
     }
 
     .input-container button {
@@ -97,9 +106,10 @@
       text-transform: uppercase;
       color: white;
       border: none;
-      width: 100%;
-      border-radius: 0 1rem 1rem 0;
+      border-radius: 0.8rem;
       transition: all 0.2s ease-in-out;
+      margin-top: 1rem;
+      width: 100%;
     }
 
     .input-container button:hover {
@@ -111,7 +121,11 @@
         flex-direction: column;
       }
 
-      .input-container input {
+      .input-group {
+        flex-direction: column;
+      }
+
+      .input-group input {
         border-radius: 0.8rem;
       }
 
@@ -137,10 +151,12 @@
             <br>
             <h6>Enter your number with a country code.</h6>
             <div class="input-container">
-              <!-- Country code dropdown -->
-              <select id="country-code"></select>
-              <!-- Phone number input -->
-              <input placeholder="Example: 881107xxxx" type="number" id="number" placeholder="Enter your phone number" name="">
+              <!-- Group country code dropdown and phone number input -->
+              <div class="input-group">
+                <select id="country-code"></select>
+                <input placeholder="Example: 881107xxxx" type="number" id="number" name="">
+              </div>
+              <!-- Submit button -->
               <button id="submit">Submit</button>
             </div>
             
