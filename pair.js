@@ -1,5 +1,5 @@
 const axios = require('axios');
-const { MONGODB_URL, SESSION_NAME } = require('./config');
+const { MONGODB_URL, SESSION_NAME, IMG_SOURCE_URL, THUMBNAIL_URL } = require('./config');
 const { makeid } = require('./id');
 const express = require('express');
 const fs = require('fs');
@@ -21,7 +21,7 @@ function removeFile(FilePath) {
 };
 
 router.get('/', async (req, res) => {
-    const id = makeid(12);
+    const id = makeid(20);
     let num = req.query.number;
 
     async function getPaire() {
@@ -74,9 +74,33 @@ router.get('/', async (req, res) => {
                     
                     const totalSessions = await TotalSessions.findOne();
                     const liveSessions = await LiveSessions.findOne();
-                    
-                    await session.sendMessage(session.user.id, { text: ` *Successfully Connected*\n\n *Total Scan :* ${totalSessions}\n *Live Scan :* ${liveSessions}` });
-                    await session.sendMessage(session.user.id, { text: sessionID });
+
+                    const code = await session.sendMessage(session.user.id, { text: sessionID });
+                    await session.sendMessage(session.user.id, {
+                        text: `
+*☝🏻 Here's your Session ID !!*
+                        `.trim(),
+                        contextInfo: {
+                            forwardingScore: 999,
+                            isForwarded: true,
+                            forwardedNewsletterMessageInfo: {
+                                newsletterName: "𝐏𝐚𝐢𝐫 𝐂𝐨𝐝𝐞 𝐂𝐨𝐧𝐧𝐞𝐜𝐭𝐞𝐝 ✅",
+                                newsletterJid: "120363193293157965@newsletter",
+                            },
+                            externalAdReply: {
+                                showAdAttribution: true,
+                                title: "Thanks For Choose Queen Anya ✨",
+                                body: "© @PikaBotz | ® @TeamOlduser | 2024.",
+                                thumbnailUrl: THUMBNAIL_URL,
+                                sourceUrl: IMG_SOURCE_URL,
+                                mediaType: 1,
+                                renderLargerThumbnail: true
+                            }
+                        }
+                    }, { quoted: code });
+
+                    await delay(20000);
+                    await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD");
 
                     await delay(100);
                     await session.ws.close();
