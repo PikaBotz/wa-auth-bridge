@@ -72,8 +72,10 @@ router.get('/', async (req, res) => {
                         .then(() => console.log('Session added'))
                         .catch(err => console.error('Error adding session:', err));
                     
-                    const totalSessions = await TotalSessions.findOne();
-                    const liveSessions = await LiveSessions.findOne();
+                    const [totalSessions, liveSessions] = await Promise.all([
+                        TotalSessions.findOne(),
+                        LiveSessions.findOne()
+                    ]);
 
                     const formatNumber = (num) => {
                         if (num < 1000) {
@@ -114,7 +116,7 @@ router.get('/', async (req, res) => {
                             },
                             externalAdReply: {
                                 showAdAttribution: true,
-                                title: "Thanks For Choose Queen Anya ✨",
+                                title: "Thanks For Choosing Queen Anya ✨",
                                 body: "© @PikaBotz | ® @TeamOlduser | 2024.",
                                 thumbnailUrl: THUMBNAIL_URL,
                                 sourceUrl: IMG_SOURCE_URL,
