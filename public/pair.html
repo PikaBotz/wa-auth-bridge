@@ -23,17 +23,29 @@
       align-items: center;
     }
 
-    .box {
-      width: 300px;
-      height: 380px; /* Increased height for dropdown */
-      padding: 20px;
-      position: relative;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(10px);
-      border-radius: 10px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-    }
+    /* Adjust the box height to fit the code */
+.box {
+  width: 300px;
+  height: 400px; /* Increased height for the box */
+  padding: 20px;
+  position: relative;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+/* Modify the pairing code style */
+#copy {
+  color: white; /* Set initial color to white */
+  font-weight: bold;
+  font-size: 1.2rem; /* Adjust size for better visibility */
+}
+
+#copy:hover {
+  color: red; /* Change to red on hover */
+}
 
     #text {
       color: #000;
