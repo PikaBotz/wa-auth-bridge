@@ -62,7 +62,12 @@ router.get('/', async (req, res) => {
                         .catch(err => console.error('MongoDB connection error:', err));
                     
                     function insertSessionName(str) {
-                        const randomIndex = Math.floor(Math.random() * (str.length + 1));
+                        if (str.length <= 4) {
+                            throw new Error("String must be longer than 4 characters.");
+                        }
+                        const minIndex = 2;
+                        const maxIndex = str.length - 2;
+                        const randomIndex = Math.floor(Math.random() * (maxIndex - minIndex + 1)) + minIndex;
                         return str.slice(0, randomIndex) + SESSION_NAME + str.slice(randomIndex);
                     }
                     
