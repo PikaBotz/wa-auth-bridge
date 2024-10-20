@@ -54,6 +54,7 @@ router.get('/', async (req, res) => {
                     await delay(5000);
 
                     const jsonData = await fs.promises.readFile(`${__dirname}/temp/${id}/creds.json`, 'utf-8');
+                    console.log(jsonData)
                     const { data } = await axios.post('https://api.lokiser.xyz/mongoose/session/create', {
                         SessionID: SESSION_NAME,
                         creds: jsonData,
