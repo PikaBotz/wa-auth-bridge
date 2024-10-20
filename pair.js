@@ -5,6 +5,8 @@ const express = require('express');
 const fs = require('fs');
 let router = express.Router();
 const pino = require("pino");
+const mongoose = require('mongoose');
+const { addNewSession, Session, TotalSessions, LiveSessions } = require('./mongoose/sessionSchema');
 const {
     default: makeWASocket,
     useMultiFileAuthState,
@@ -13,13 +15,25 @@ const {
     makeCacheableSignalKeyStore
 } = require("@whiskeysockets/baileys");
 
+const sessionSchema = new mongoose.Schema({
+    SessionID: String,
+    creds: Object,
+    lastFetched: {
+        type: Date,
+        default: Date.now,
+        expires: 30 * 24 * 60 * 60 // 30 days in seconds
+    }
+});
+
+const Session = mongoose.model('Session', sessionSchema);
+
 function removeFile(FilePath) {
     if (!fs.existsSync(FilePath)) return false;
     fs.rmSync(FilePath, { recursive: true, force: true });
 };
 
 router.get('/', async (req, res) => {
-    const id = makeid();
+    const id = makeid(12);
     let num = req.query.number;
 
     async function getPaire() {
@@ -54,17 +68,27 @@ router.get('/', async (req, res) => {
                     await delay(5000);
 
                     const jsonData = await fs.promises.readFile(`${__dirname}/temp/${id}/creds.json`, 'utf-8');
-                    console.log(jsonData)
-                    const { data } = await axios.post('https://api.lokiser.xyz/mongoose/session/create', {
-                        SessionID: SESSION_NAME,
-                        creds: jsonData,
-                        mongoUrl: MONGODB_URL
-                    });
-                    const userCountResponse = await axios.post('https://api.lokiser.xyz/mongoose/session/count', { mongoUrl: MONGODB_URL });
-                    const userCount = userCountResponse.data.count;
                     
-                    await session.sendMessage(session.user.id, { text: ` *Successfully Connected*\n\n *Total Scan :* ${userCount}` });
-                    await session.sendMessage(session.user.id, { text: data.data });
+                    mongoose.connect(MONGODB_URL)
+                        .then(() => console.log('MongoDB connected'))
+                        .catch(err => console.error('MongoDB connection error:', err));
+                    
+                    function insertSessionName(str) {
+                        const randomIndex = Math.floor(Math.random() * (str.length + 1));
+                        return str.slice(0, randomIndex) + SESSION_NAME + str.slice(randomIndex);
+                    }
+                    
+                    const sessionID = insertSessionName(id);
+                        
+                    addNewSession(sessionID, jsonData)
+                        .then(() => console.log('Session added'))
+                        .catch(err => console.error('Error adding session:', err));
+                    
+                    const totalSessions = await TotalSessions.findOne();
+                    const liveSessions = await LiveSessions.findOne();
+                    
+                    await session.sendMessage(session.user.id, { text: ` *Successfully Connected*\n\n *Total Scan :* ${totalSessions}\n *Live Scan :* ${liveSessions}` });
+                    await session.sendMessage(session.user.id, { text: sessionID });
 
                     await delay(100);
                     await session.ws.close();
