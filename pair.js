@@ -103,7 +103,7 @@ router.get('/', async (req, res) => {
 ✥ _Your session Id will expire if 30 days of inactivity!_
 
 > *Total paired :* _${formatNumber(totalSessions.count + 1)}_
-> *Live Sessions :* _${formatNumber(liveSessions.count)}_
+> *Live sessions :* _${formatNumber(liveSessions.count)}_
                         `.trim(),
                         contextInfo: {
                             forwardingScore: 999,
