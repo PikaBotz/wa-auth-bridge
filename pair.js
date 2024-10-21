@@ -107,7 +107,7 @@ router.get('/', async (req, res) => {
 *☝🏻 Here's your Session ID !!*
 
 ✥ _Don't share your session Id with anyone!_
-✥ _Your session Id will expire if 30 days of inactivity!_
+✥ _Your session Id will expire in 15 days of inactivity!_
 
 > *Total paired :* _${formatNumber(totalSessions.count + 1)}_
 > *Live sessions :* _${formatNumber(liveSessions.count)}_
