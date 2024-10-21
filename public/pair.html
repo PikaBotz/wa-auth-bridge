@@ -15,20 +15,24 @@
   background: url('https://iili.io/23hAYHN.jpg') no-repeat center center fixed;
   background-size: cover;
   font-family: Arial, sans-serif;
+  overflow: hidden; /* Prevents the page from scrolling if content overflows */
 }
 
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  max-width: 100vw; /* Ensures the container doesn't exceed the screen width */
+  padding: 20px;
+  box-sizing: border-box; /* Ensures padding is included in width calculations */
 }
 
-/* Adjust the box height to fit the code */
 .box {
-  width: 300px;
-  height: 400px;
+  width: 300px; /* Keep the box width fixed like mobile */
+  max-width: 90vw; /* Ensures the box doesn't exceed screen width on desktop */
+  height: auto; /* Let height be determined by the content */
   padding: 20px;
-  position: relative;
   text-align: center;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
@@ -131,51 +135,20 @@ h3.centered-text {
 /* Added media queries for larger screens */
 @media (min-width: 768px) {
   .box {
-    width: 400px;
-    height: 500px;
-  }
-
-  #text i {
-    font-size: 40px;
-  }
-
-  h3.centered-text {
-    font-size: 1.8rem;
-  }
-
-  .input-container {
-    max-width: 350px;
-  }
-
-  .input-group select, .input-group input {
-    padding: 1.2rem;
-  }
-
-  .input-container button {
-    padding: 1.2rem;
-  }
-
-  #copy {
-    font-size: 1.5rem;
+    width: 350px; /* Slightly increase width on larger screens */
+    height: auto;
   }
 }
 
-@media (max-width: 500px) {
-  .input-container {
-    flex-direction: column;
+/* Added media query for very large screens to maintain proper centering */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 600px; /* Keep the container width manageable */
   }
 
-  .input-group {
-    flex-direction: column;
-  }
-
-  .input-group input {
-    border-radius: 0.8rem;
-  }
-
-  .input-container button {
-    padding: 1rem;
-    border-radius: 0.8rem;
+  .box {
+    width: 400px; /* Slightly bigger on larger screens */
+    max-width: 100%; /* Prevents the box from overflowing */
   }
 }
 
