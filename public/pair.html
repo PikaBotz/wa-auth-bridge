@@ -18,15 +18,17 @@
     }
 
     .container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between; /* Ensures space between elements */
+  height: 100vh;
+  width: 100%; /* Full width to cover the screen */
+}
 
-    /* Adjust the box height to fit the code */
 .box {
   width: 300px;
-  height: 400px; /* Increased height for the box */
+  height: 400px;
   padding: 20px;
   position: relative;
   text-align: center;
@@ -34,6 +36,7 @@
   backdrop-filter: blur(10px);
   border-radius: 10px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+  margin-top: 50px; /* Adjust space at the top */
 }
 
 /* Modify the pairing code style */
