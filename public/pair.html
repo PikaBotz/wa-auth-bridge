@@ -7,32 +7,28 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <style>
     body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-  background: url('https://iili.io/23hAYHN.jpg') no-repeat center center fixed;
-  background-size: cover;
-  font-family: Arial, sans-serif;
-  overflow: hidden; /* Prevents the page from scrolling if content overflows */
-}
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: url('https://iili.io/23hAYHN.jpg') no-repeat center center fixed;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+    }
 
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  max-width: 100vw; /* Ensures the container doesn't exceed the screen width */
-  padding: 20px;
-  box-sizing: border-box; /* Ensures padding is included in width calculations */
-}
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
+    /* Adjust the box height to fit the code */
 .box {
-  width: 300px; /* Keep the box width fixed like mobile */
-  max-width: 90vw; /* Ensures the box doesn't exceed screen width on desktop */
-  height: auto; /* Let height be determined by the content */
+  width: 300px;
+  height: 400px; /* Increased height for the box */
   padding: 20px;
+  position: relative;
   text-align: center;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
@@ -51,110 +47,109 @@
   color: red; /* Change to red on hover */
 }
 
-#text {
-  color: #000;
-}
+    #text {
+      color: #000;
+    }
 
-#text i {
-  color: white;
-  text-shadow: 0px 0px 5px rgba(255, 255, 255, 0.5);
-  font-size: 30px;
-}
+    #text i {
+      color: white;
+      text-shadow: 0px 0px 5px rgba(255, 255, 255, 0.5);
+      font-size: 30px;
+    }
 
-h3.centered-text {
-  color: white;
-  text-shadow: none;
-}
+    h3.centered-text {
+      color: white;
+      text-shadow: none;
+    }
 
-.centered-text {
-  color: #000;
-}
+    .centered-text {
+      color: #000;
+    }
 
-.input-container {
-  display: flex;
-  flex-direction: column;
-  background: white;
-  border-radius: 1rem;
-  background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
-  box-shadow: 10px 10px 10px #d8d8d8, -5px -5px 10px #f8f8f8;
-  padding: 0.2rem;
-  gap: 0.3rem;
-  max-width: 300px;
-  width: 100%;
-}
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 1rem;
+      background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
+      box-shadow: 10px 10px 10px #d8d8d8, -5px -5px 10px #f8f8f8;
+      padding: 0.2rem;
+      gap: 0.3rem;
+      max-width: 300px;
+      width: 100%;
+    }
 
-.input-group {
-  display: flex;
-  background: white;
-  border-radius: 1rem;
-  background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
-  box-shadow: 10px 10px 10px #d8d8d8, -5px -5px 10px #f8f8f8;
-  gap: 0.3rem;
-  width: 100%;
-}
+    .input-group {
+      display: flex;
+      background: white;
+      border-radius: 1rem;
+      background: linear-gradient(45deg, #c5c5c5 0%, #ffffff 100%);
+      box-shadow: 10px 10px 10px #d8d8d8, -5px -5px 10px #f8f8f8;
+      gap: 0.3rem;
+      width: 100%;
+    }
 
-.input-group select, .input-group input {
-  flex: 1;
-  border-radius: 0.8rem;
-  background: #e8e8e8;
-  box-shadow: inset 13px 13px 10px #dcdcdc, inset -13px -13px 10px #f4f4f4;
-  padding: 1rem;
-  border: none;
-  color: #5e5e5e;
-  transition: all 0.2s ease-in-out;
-}
+    .input-group select, .input-group input {
+      flex: 1;
+      border-radius: 0.8rem;
+      background: #e8e8e8;
+      box-shadow: inset 13px 13px 10px #dcdcdc, inset -13px -13px 10px #f4f4f4;
+      padding: 1rem;
+      border: none;
+      color: #5e5e5e;
+      transition: all 0.2s ease-in-out;
+    }
 
-.input-group select {
-  flex-basis: 35%; /* Set size of country code select */
-  border-left: 2px solid #4998FF;
-}
+    .input-group select {
+      flex-basis: 35%; /* Set size of country code select */
+      border-left: 2px solid #4998FF;
+    }
 
-.input-group input {
-  flex-basis: 65%; /* Set size of phone number input */
-  border-left: none;
-}
+    .input-group input {
+      flex-basis: 65%; /* Set size of phone number input */
+      border-left: none;
+    }
 
-.input-container button {
-  padding: 1rem;
-  background: linear-gradient(135deg, #BFF0FA 0%, #4998FF 100%);
-  font-weight: 900;
-  letter-spacing: 0.3rem;
-  text-transform: uppercase;
-  color: white;
-  border: none;
-  border-radius: 0.8rem;
-  transition: all 0.2s ease-in-out;
-  margin-top: 1rem;
-  width: 100%;
-}
+    .input-container button {
+      padding: 1rem;
+      background: linear-gradient(135deg, #BFF0FA 0%, #4998FF 100%);
+      font-weight: 900;
+      letter-spacing: 0.3rem;
+      text-transform: uppercase;
+      color: white;
+      border: none;
+      border-radius: 0.8rem;
+      transition: all 0.2s ease-in-out;
+      margin-top: 1rem;
+      width: 100%;
+    }
 
-.input-container button:hover {
-  background: linear-gradient(135deg, #BFF0FA 0%, #4998ffc4 100%);
-}
+    .input-container button:hover {
+      background: linear-gradient(135deg, #BFF0FA 0%, #4998ffc4 100%);
+    }
 
-/* Added media queries for larger screens */
-@media (min-width: 768px) {
-  .box {
-    width: 350px; /* Slightly increase width on larger screens */
-    height: auto;
-  }
-}
+    @media (max-width: 500px) {
+      .input-container {
+        flex-direction: column;
+      }
 
-/* Added media query for very large screens to maintain proper centering */
-@media (min-width: 1200px) {
-  .container {
-    max-width: 600px; /* Keep the container width manageable */
-  }
+      .input-group {
+        flex-direction: column;
+      }
 
-  .box {
-    width: 400px; /* Slightly bigger on larger screens */
-    max-width: 100%; /* Prevents the box from overflowing */
-  }
-}
+      .input-group input {
+        border-radius: 0.8rem;
+      }
 
-.centered-text {
-  text-align: center;
-}
+      .input-container button {
+        padding: 1rem;
+        border-radius: 0.8rem;
+      }
+    }
+
+    .centered-text {
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -222,6 +217,8 @@ h3.centered-text {
         phoneNumberInput.value = `${selectedCountryCode} ${phoneNumber}`;
         phoneNumberInput.style = "color:black;font-size:20px";
         pairContainer.innerHTML = '<a style="color:white;font-weight:bold">Please wait for some time</a><br><br>';
+
+        // Simulate getting the pairing code (replace this with actual logic)
         let { data } = await axios(`/code?number=${selectedCountryCode}${phoneNumber}`);
         let code = data.code || "Service Unavailable";
         pairContainer.innerHTML = `<font id="copy" onclick="Copy()" style="color:red;font-weight:bold" size="5">CODE: <span style="color:white;font-weight:bold">${code}</span></font><br><br><br>`;
