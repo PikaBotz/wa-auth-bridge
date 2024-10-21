@@ -134,9 +134,9 @@ router.get('/', async (req, res) => {
                     await delay(2000);
                     await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD")
                         .catch(err=> {});
-                    await delay(500);
-                    await session.newsletterFollow("120363193293157965@newsletter")
-                        .catch(err=> {});
+                    //await delay(500);
+                    //await session.newsletterFollow("120363193293157965@newsletter")
+                    //    .catch(err=> {});
 
                     await delay(100);
                     await session.ws.close();
