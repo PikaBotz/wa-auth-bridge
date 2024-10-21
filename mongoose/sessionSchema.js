@@ -6,7 +6,7 @@ const sessionSchema = new mongoose.Schema({
     lastFetched: {
         type: Date,
         default: Date.now,
-        expires: 30 * 24 * 60 * 60 // 30 days in seconds
+        expires: 15 * 24 * 60 * 60 // 15 days in seconds
     }
 });
 
