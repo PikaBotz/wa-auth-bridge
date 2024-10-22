@@ -35,6 +35,10 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '/public', selectedFile));
 });
 
+app.use((req, res) => {
+    res.status(404).sendFile(path.join(__path, '/public/404.html'));
+});
+
 app.listen(PORT, () => {
     console.log('Server running on http://localhost:' + PORT);
 });
