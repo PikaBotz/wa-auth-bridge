@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 8000;
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__path, 'public')));
+//app.use(express.static(path.join(__path, 'public')));
 
 app.get('/pair', (req, res) => {
     res.sendFile(path.join(__path, '/public/pair.html'));
@@ -35,7 +35,7 @@ app.use('/code', pair);
 let getsession = require('./getsession');
 app.use('/getsession', getsession);
 
-app.get('/', (req, res) => {
+app.get('/', (req, res) => { console.log('workinh');
     const indexFiles = ['index.html', 'index2.html', 'index3.html', 'index4.html'];
     const randomIndex = Math.floor(Math.random() * indexFiles.length);
     const selectedFile = indexFiles[randomIndex]; console.log(selectedFile);
