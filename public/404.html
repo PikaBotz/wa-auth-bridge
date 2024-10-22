@@ -1,249 +1,160 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" >
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 Page Not Found</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      -webkit-text-size-adjust: none;
-    }
+  <title>404 • No Page Found</title>
+  <link rel="stylesheet" href="./404.css">
 
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
-
-    body {
-      padding: 0;
-      margin: 0;
-      background: #181828;
-      font-size: 14px;
-      line-height: 1;
-    }
-
-    label {
-      cursor: pointer;
-    }
-
-    a {
-      margin: 0;
-      padding: 0;
-      vertical-align: baseline;
-      background: transparent;
-      text-decoration: none;
-      color: #000;
-    }
-
-    input, select, button, textarea {
-      margin: 0;
-      font-size: 100%;
-    }
-
-    html, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre,
-    a, abbr, acronym, address, big, cite, code, del, dfn, em, font, img, ins, kbd, q, s, samp,
-    small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li,
-    fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td, input {
-      border: 0;
-      outline: 0;
-      font-size: 100%;
-      vertical-align: baseline;
-      background: transparent;
-    }
-
-    .top-header:before {
-      background-image: url(https://1.bp.blogspot.com/-gxsOcYWghHA/Xp_izTh4sFI/AAAAAAAAU8s/y637Fwg99qAuzW9na_NT_uApny8Vce95gCEwYBhgL/s1600/header-footer-gradient-bg.png);
-    }
-
-    .top-header:before {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 4px;
-      background-repeat: repeat-x;
-      background-size: contain;
-      position: absolute;
-      top: 0;
-      left: 0;
-      opacity: 0.5;
-    }
-
-    .starsec, .starthird, .starfourth, .starfifth {
-      content: " ";
-      position: absolute;
-      background: transparent;
-    }
-
-    .starsec {
-      width: 3px;
-      height: 3px;
-      box-shadow: 571px 173px #00BCD4, 1732px 143px #00BCD4, 1745px 454px #FF5722, 234px 784px #00BCD4, 1793px 1123px #FF9800, 1076px 504px #03A9F4, 633px 601px #FF5722, 350px 630px #FFEB3B, 1164px 782px #00BCD4, 76px 690px #3F51B5, 1825px 701px #CDDC39, 1646px 578px #FFEB3B, 544px 293px #2196F3, 445px 1061px #673AB7, 928px 47px #00BCD4, 168px 1410px #8BC34A, 777px 782px #9C27B0, 1235px 1941px #9C27B0, 104px 1690px #8BC34A, 1167px 1338px #E91E63, 345px 1652px #009688, 1682px 1196px #F44336, 1995px 494px #8BC34A, 428px 798px #FF5722, 340px 1623px #F44336, 605px 349px #9C27B0, 1339px 1344px #673AB7, 1102px 1745px #3F51B5, 1592px 1676px #2196F3, 419px 1024px #FF9800, 630px 1033px #4CAF50, 1995px 1644px #00BCD4, 1092px 712px #9C27B0, 1355px 606px #F44336, 622px 1881px #CDDC39, 1481px 621px #9E9E9E, 19px 1348px #8BC34A, 864px 1780px #E91E63, 442px 1136px #2196F3, 67px 712px #FF5722, 89px 1406px #F44336;
-      animation: animStar 150s linear infinite;
-    }
-
-    .starthird {
-      width: 3px;
-      height: 3px;
-      box-shadow: inherit;
-      animation: animStar 10s linear infinite;
-    }
-
-    .starfourth {
-      width: 2px;
-      height: 2px;
-      box-shadow: inherit;
-      animation: animStar 50s linear infinite;
-    }
-
-    .starfifth {
-      width: 1px;
-      height: 1px;
-      box-shadow: inherit;
-      animation: animStar 100s linear infinite;
-    }
-
-    @keyframes animStar {
-      from {
-        transform: translateY(0px);
-      }
-      to {
-        transform: translateY(-2000px);
-      }
-    }
-
-    .lamp__wrap {
-      position: absolute;
-      left: 50%;
-      top: 20%;
-      transform: translate(-50%, -50%);
-    }
-
-    .lamp {
-      height: 240px;
-      width: 160px;
-      position: relative;
-    }
-
-    .cable {
-      height: 180px;
-      width: 2px;
-      background: #fff;
-      margin: 0 auto;
-    }
-
-    .cover {
-      width: 100px;
-      height: 100px;
-      background: #fff;
-      border-radius: 50%;
-      position: absolute;
-      top: 150px;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .in-cover {
-      width: 60px;
-      height: 60px;
-      background: #000;
-      border-radius: 50%;
-      position: absolute;
-      top: 20px;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .bulb {
-      width: 40px;
-      height: 40px;
-      background: #fff;
-      border-radius: 50%;
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .light {
-      width: 160px;
-      height: 160px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 50%;
-      position: absolute;
-      top: 100px;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .error {
-      text-align: center;
-      margin-top: 100px;
-    }
-
-    .error__content {
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .message__title {
-      font-size: 50px;
-      color: #fff;
-    }
-
-    .message__text {
-      font-size: 18px;
-      color: #fff;
-    }
-
-    .e-nav__link {
-      display: inline-block;
-      padding: 10px 20px;
-      background: #fff;
-      color: #181828;
-      border-radius: 5px;
-      text-transform: uppercase;
-      margin-top: 30px;
-    }
-  </style>
 </head>
 <body>
-
-<header class="top-header"></header>
-
-<!-- Dust particles -->
-<div>
-  <div class="starsec"></div>
-  <div class="starthird"></div>
-  <div class="starfourth"></div>
-  <div class="starfifth"></div>
+<!-- partial:index.partial.html -->
+<div class="container container-star">
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-1"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
+  <div class="star-2"></div>
 </div>
-<!-- Dust particles end -->
-
-<div class="lamp__wrap">
-  <div class="lamp">
-    <div class="cable"></div>
-    <div class="cover"></div>
-    <div class="in-cover">
-      <div class="bulb"></div>
+<div class="container container-bird">
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
     </div>
-    <div class="light"></div>
+  </div>
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bird bird-anim">
+    <div class="bird-container">
+      <div class="wing wing-left">
+        <div class="wing-left-top"></div>
+      </div>
+      <div class="wing wing-right">
+        <div class="wing-right-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="container-title">
+    <div class="title">
+      <div class="number">4</div>
+      <div class="moon">
+        <div class="face">
+          <div class="mouth"></div>
+          <div class="eyes">
+            <div class="eye-left"></div>
+            <div class="eye-right"></div>
+          </div>
+        </div>
+      </div>
+      <div class="number">4</div>
+    </div>
+    <div class="subtitle">Oops. Looks like you took a wrong turn.</div>
+    <button onclick="goDashboard()">Dashboard</button>
+<script>
+  function goDashboard() {
+    window.location.href = window.location.origin;
+  }
+</script>
   </div>
 </div>
-
- <section class="error">
-  <!-- Content -->
-  <div class="error__content">
-    <div class="error__message message">
-      <h1 class="message__title">Page Not Found</h1>
-      <p class="message__text">We're sorry, the page you were looking for isn't found here. The link you followed may either be broken or no longer exists. Please try again, or take a look at our.</p>
-    </div>
-    <div class="error__nav e-nav">
-     <a href="/" class="e-nav__link">Go to Homepage</a>
-    </div>
-  </div>
-</section>
-
+<!-- partial -->
+  
 </body>
 </html>
