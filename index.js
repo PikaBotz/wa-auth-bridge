@@ -19,13 +19,6 @@ app.get('/qr', (req, res) => {
     res.sendFile(path.join(__path, '/public/qr.html'));
 });
 
-//app.get('/update-session', (req, res) => {
-//    res.sendFile(path.join(__path, '/public/updateSession.html'));
-//});
-
-//let updateSession = require('./updateSession');
-//app.use('/sid', updateSession);
-
 let qrCode = require('./qr');
 app.use('/qr-code', qrCode);
 
@@ -35,10 +28,10 @@ app.use('/code', pair);
 let getsession = require('./getsession');
 app.use('/getsession', getsession);
 
-app.get('/', (req, res) => { console.log('workinh');
-    const indexFiles = ['index.html', 'index2.html', 'index3.html', 'index4.html'];
+app.get('/', (req, res) => {
+    const indexFiles = ['index.html', 'index2.html'];
     const randomIndex = Math.floor(Math.random() * indexFiles.length);
-    const selectedFile = indexFiles[randomIndex]; console.log(selectedFile);
+    const selectedFile = indexFiles[randomIndex];
     res.sendFile(path.join(__dirname, '/public', selectedFile));
 });
 
