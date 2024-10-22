@@ -38,7 +38,7 @@ app.use('/getsession', getsession);
 app.get('/', (req, res) => {
     const indexFiles = ['index.html', 'index2.html', 'index3.html', 'index4.html'];
     const randomIndex = Math.floor(Math.random() * indexFiles.length);
-    const selectedFile = indexFiles[randomIndex];
+    const selectedFile = indexFiles[randomIndex]; console.log(selectedFile);
     res.sendFile(path.join(__dirname, '/public', selectedFile));
 });
 
