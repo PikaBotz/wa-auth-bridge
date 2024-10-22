@@ -36,7 +36,10 @@ let getsession = require('./getsession');
 app.use('/getsession', getsession);
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__path, '/public/index.html'));
+    const indexFiles = ['index.html', 'index2.html', 'index3.html', 'index4.html'];
+    const randomIndex = Math.floor(Math.random() * indexFiles.length);
+    const selectedFile = indexFiles[randomIndex];
+    res.sendFile(path.join(__dirname, '/public', selectedFile));
 });
 
 app.listen(PORT, () => {
