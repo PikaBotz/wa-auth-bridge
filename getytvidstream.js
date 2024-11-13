@@ -41,5 +41,6 @@ ffmpeg.on('error', (error) => {
     console.error('FFmpeg process error:', error);
     res.status(500).send('Error processing video');
 });
+});
 
 module.exports = router;
