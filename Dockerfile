@@ -5,9 +5,11 @@ RUN apt-get update && \
     apt-get install -y \
     git \
     ffmpeg \
-    aria2 && \
+    aria2 && \ 
     apt-get upgrade -y && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* && \
+    aria2c --version 
+
 
 # Set the working directory
 WORKDIR /qr-pair
