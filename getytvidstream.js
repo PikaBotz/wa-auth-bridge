@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
         
         // Spawn ffmpeg process
         const ffmpeg = spawn('ffmpeg', [
-            '-protocol_whitelist', 'file,http,https,tcp,tls', // Allow protocols
+            '-protocol_whitelist', 'file,http,https,tcp,tls,pipe', // Added 'pipe' here
             '-i', 'pipe:3',        // Video input from stream
             '-i', 'pipe:4',        // Audio input from stream
             '-c:v', 'copy',        // Copy video codec without re-encoding
@@ -76,4 +76,4 @@ router.get('/', async (req, res) => {
     }
 });
 
-module.exports = router; 
+module.exports = router;
