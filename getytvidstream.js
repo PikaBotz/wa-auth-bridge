@@ -29,7 +29,7 @@ router.get('/', async (req, res) => {
 
     res.writeHead(200, {
         'Content-Type': 'video/mp4',
-        `Content-Disposition': 'attachment; filename="${id}.mp4"`
+        'Content-Disposition': `attachment; filename="${id}.mp4"`
     });
 
     // Use ffmpeg to combine the video and audio
