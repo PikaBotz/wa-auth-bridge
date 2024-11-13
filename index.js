@@ -28,9 +28,6 @@ app.use('/code', pair);
 let getsession = require('./getsession');
 app.use('/getsession', getsession);
 
-let getytvidstream = require('./getytvidstream');
-app.use('/getytvidstream', getytvidstream);
-
 app.get('/', (req, res) => {
     const indexFiles = ['index.html', 'index2.html'];
     const randomIndex = Math.floor(Math.random() * indexFiles.length);
