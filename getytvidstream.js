@@ -8,21 +8,6 @@ const fs = require('fs');
 const router = express.Router();
 
 // Function to download audio using aria2
-async function downloadAudioWithAria(url, outputPath) {
-  return new Promise((resolve, reject) => {
-    const command = `aria2c -x 16 -s 16 -j 4 -k 1M -d ${__dirname} -o ${path.basename(outputPath)} "${url}"`;
-
-    exec(command, (err, stdout, stderr) => {
-      if (err) {
-        reject(`Error downloading audio with aria2: ${err}`);
-        return;
-      }
-      console.log('Audio download complete with aria2!');
-      resolve(outputPath);
-    });
-  });
-}
-
 // Function to stream video directly
 function getVideoStream(url) {
   return axios({
@@ -32,17 +17,44 @@ function getVideoStream(url) {
   }).then(response => response.data);
 }
 
+// Function to get audio stream and process it with ffmpeg
+async function getProcessedAudioStream(url, outputPath) {
+  const audioStream = await axios({
+    url,
+    method: 'GET',
+    responseType: 'stream',
+  }).then(response => response.data);
+
+  return new Promise((resolve, reject) => {
+    ffmpeg(audioStream)
+      .audioFrequency(44100)
+      .audioChannels(2)
+      .audioBitrate(128)
+      .audioCodec('libmp3lame')
+      .audioQuality(5)
+      .toFormat('mp3')
+      .save(outputPath)
+      .on('end', () => {
+        console.log('Audio processing complete!');
+        resolve(outputPath);
+      })
+      .on('error', (err) => {
+        reject(`Error processing audio: ${err}`);
+      });
+  });
+}
+
 // Function to merge audio and video, streaming output to the client
 async function streamMergedMedia(req, res, videoUrl, audioUrl) {
-  const audioFilePath = path.join(__dirname, 'downloaded_audio.mp4');  // Local path for downloaded audio
+  const audioFilePath = path.join(__dirname, 'processed_audio.mp3'); // Local path for processed audio
 
   try {
-    // Step 1: Download audio with aria2
-    await downloadAudioWithAria(audioUrl, audioFilePath);
-    
+    // Step 1: Process the audio directly with ffmpeg
+    await getProcessedAudioStream(audioUrl, audioFilePath);
+
     // Step 2: Get video stream from URL
     const videoStream = await getVideoStream(videoUrl);
-    
+
     // Step 3: Merge and stream to the client
     const ffmpegProcess = ffmpeg()
       .input(videoStream)
@@ -55,11 +67,11 @@ async function streamMergedMedia(req, res, videoUrl, audioUrl) {
       })
       .on('end', () => {
         console.log('Streaming complete');
-        fs.unlinkSync(audioFilePath);  // Clean up downloaded audio file
+        fs.unlinkSync(audioFilePath); // Clean up processed audio file
       })
       .on('error', (err) => {
         console.error('Error during merging:', err);
-        fs.unlinkSync(audioFilePath);  // Clean up on error
+        fs.unlinkSync(audioFilePath); // Clean up on error
         res.status(500).send('Error processing the media');
       });
 
@@ -73,6 +85,7 @@ async function streamMergedMedia(req, res, videoUrl, audioUrl) {
     res.status(500).send('Error initializing media streams');
   }
 }
+
 
 router.get('/', async (req, res) => {
 const videoUrl = 'https://redirector.googlevideo.com/videoplayback?expire=1731504918&ei=tlY0Z8nwJurBsfIP0vvekQs&ip=209.141.44.95&id=o-AO9YxkgIE47Ytwjy7hwv4TFrRXbnSMGNzyUnb2zCBCrw&itag=397&aitags=133%2C134%2C135%2C136%2C137%2C160%2C242%2C243%2C244%2C247%2C248%2C278%2C394%2C395%2C396%2C397%2C398%2C399&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&met=1731483318%2C&mh=go&mm=31%2C29&mn=sn-a5msenes%2Csn-a5mekndz&ms=au%2Crdu&mv=m&mvi=5&pl=19&rms=au%2Cau&initcwndbps=1250000&siu=1&bui=AQn3pFQi7BPYJt5xE9Rde64FvAxBecLyHc9OP_QZMSR8oeUrwCM9W9v8yi6m6OxP11wngdyw-g&spc=qtApAYTw5fH8vqYCWw_Jxtk6P1XP7EEo74EQ2E37WXKb6_9avxxtroZ1iwRCTP0q_0XlBmSk8A&vprv=1&c=WEB&svpuc=1&mime=video%2Fmp4&ns=PRG2S-oubRViBRiQa9KGnygQ&rqh=1&gir=yes&clen=18260756&dur=289.960&lmt=1705845956835618&mt=1731482944&fvip=3&keepalive=yes&fexp=51299154%2C51312688%2C51326932&sefc=1&txp=4537434&n=FjlCzpa4GiKsqA&sparams=expire%2Cei%2Cip%2Cid%2Caitags%2Csource%2Crequiressl%2Cxpc%2Csiu%2Cbui%2Cspc%2Cvprv%2Cc%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&lsparams=met%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpl%2Crms%2Cinitcwndbps&lsig=AGluJ3MwRQIhAO5QBq3N0dIZdWQ6VcX1DnvTInAAA0q46l_I6m0p6qCkAiBt31BPE-F7qqpeP3NMWlnOamr5gvl-sGHIzb2ANns-PQ%3D%3D&sig=AJfQdSswRAIgGKiZZVp8eUL4AKdGiUzqR3Jjt7nnl1qI3695PwwSiIkCIHMe1GGmHMTFm6vnwwZipaD768NmM6EX_f9mTJ5OAOZa&pot=MlsqoywalTtSZiqbFZYBO4phaxK1oV-rGBFW2IvPFSDkgBqhlJsDOgsc3IbLG3X9R4LP06kC_88ZOtd8ZiA4kLFYB7rG7z1XkDcBTWmV4m8XWl5spvw1aonttpuD&range=0-';  // Replace with actual video URL
