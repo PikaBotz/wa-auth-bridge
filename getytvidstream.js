@@ -9,7 +9,8 @@ router.get('/', async (req, res) => {
     else id = `${makeid(20)}_by_PikaBotz`;
     const videoUrl = req.query.vidurl;
     const audioUrl = req.query.audurl;
-
+console.log(videoUrl);
+    console.log(audioUrl);
     if (!videoUrl || !audioUrl) {
         return res.status(400).send('Video and audio URLs are required');
     }
