@@ -12,8 +12,8 @@ router.get('/', async (req, res) => {
     let videoUrl = req.query.vidurl;
     let audioUrl = req.query.audurl;
 
-    console.log('Original Video URL:', videoUrl);
-    console.log('Original Audio URL:', audioUrl);
+   // console.log('Original Video URL:', videoUrl);
+  //  console.log('Original Audio URL:', audioUrl);
 
     // Check if both URLs are provided
     if (!videoUrl || !audioUrl) {
@@ -21,11 +21,11 @@ router.get('/', async (req, res) => {
     }
 
     // URL encode the video and audio URLs
-    videoUrl = encodeURIComponent(videoUrl);
-    audioUrl = encodeURIComponent(audioUrl);
+    //videoUrl = encodeURIComponent(videoUrl);
+  //audioUrl = encodeURIComponent(audioUrl);
 
-    console.log('Encoded Video URL:', videoUrl);
-    console.log('Encoded Audio URL:', audioUrl);
+ //   console.log('Encoded Video URL:', videoUrl);
+//    console.log('Encoded Audio URL:', audioUrl);
 
     res.writeHead(200, {
         'Content-Type': 'video/mp4',
