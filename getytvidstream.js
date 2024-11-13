@@ -34,15 +34,15 @@ router.get('/', async (req, res) => {
 
     // Use ffmpeg to combine the video and audio
     const ffmpeg = spawn('ffmpeg', [
-        '-i', videoUrl,       // Input video URL
-        '-i', audioUrl,       // Input audio URL
-        '-c:v', 'copy',       // Copy video codec without re-encoding
-        '-c:a', 'aac',        // Set audio codec to AAC
-        '-f', 'mp4',          // Output format
-        '-movflags', 'frag_keyframe+empty_moov',
-        'pipe:1'              // Output to stdout to stream directly to the response
-    ]);
-
+    '-protocol_whitelist', 'file,http,https,tcp,tls', // Whitelist required protocols
+    '-i', videoUrl,        // Input video URL
+    '-i', audioUrl,        // Input audio URL
+    '-c:v', 'copy',        // Copy video codec without re-encoding
+    '-c:a', 'aac',         // Set audio codec to AAC
+    '-f', 'mp4',           // Output format
+    '-movflags', 'frag_keyframe+empty_moov',
+    'pipe:1'               // Output to stdout to stream directly to the response
+]);
     ffmpeg.stdout.pipe(res);
 
     ffmpeg.stderr.on('data', (data) => {
