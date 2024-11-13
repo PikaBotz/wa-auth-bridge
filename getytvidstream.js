@@ -27,16 +27,19 @@ router.get('/', async (req, res) => {
         'pipe:1'              // Output to stdout to stream directly to the response
     ]);
 
-    ffmpeg.stdout.pipe(res);
+ffmpeg.stdout.pipe(res);
 
-    ffmpeg.on('close', () => {
-        res.end();
-    });
+ffmpeg.stderr.on('data', (data) => {
+    console.error('FFmpeg error:', data.toString());
+});
 
-    ffmpeg.on('error', (error) => {
-        console.error('FFmpeg error:', error);
-        res.status(500).send('Error processing video');
-    });
+ffmpeg.on('close', () => {
+    res.end();
+});
+
+ffmpeg.on('error', (error) => {
+    console.error('FFmpeg process error:', error);
+    res.status(500).send('Error processing video');
 });
 
 module.exports = router;
