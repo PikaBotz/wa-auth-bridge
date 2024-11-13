@@ -1,7 +1,9 @@
 FROM node:lts-buster
 
 RUN apt-get update && \
-    apt-get install -y git && \
+    apt-get install -y \
+    git \
+    ffmpeg && \
     apt-get upgrade -y && \
     rm -rf /var/lib/apt/lists/*
 
