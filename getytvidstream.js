@@ -7,17 +7,32 @@ router.get('/', async (req, res) => {
     let id;
     if (req.query.id && req.query.quality) id = `${req.query.id}_${req.query.quality}_by_PikaBotz`;
     else id = `${makeid(20)}_by_PikaBotz`;
-    const videoUrl = req.query.vidurl;
-    const audioUrl = req.query.audurl;
-console.log(videoUrl);
-    console.log(audioUrl);
+
+    // Get the video and audio URLs
+    let videoUrl = req.query.vidurl;
+    let audioUrl = req.query.audurl;
+
+    console.log('Original Video URL:', videoUrl);
+    console.log('Original Audio URL:', audioUrl);
+
+    // Check if both URLs are provided
     if (!videoUrl || !audioUrl) {
         return res.status(400).send('Video and audio URLs are required');
     }
+
+    // URL encode the video and audio URLs
+    videoUrl = encodeURIComponent(videoUrl);
+    audioUrl = encodeURIComponent(audioUrl);
+
+    console.log('Encoded Video URL:', videoUrl);
+    console.log('Encoded Audio URL:', audioUrl);
+
     res.writeHead(200, {
         'Content-Type': 'video/mp4',
-        'Content-Disposition': 'attachment; filename="combined_video.mp4"'
+        `Content-Disposition': 'attachment; filename="${id}.mp4"`
     });
+
+    // Use ffmpeg to combine the video and audio
     const ffmpeg = spawn('ffmpeg', [
         '-i', videoUrl,       // Input video URL
         '-i', audioUrl,       // Input audio URL
@@ -28,20 +43,20 @@ console.log(videoUrl);
         'pipe:1'              // Output to stdout to stream directly to the response
     ]);
 
-ffmpeg.stdout.pipe(res);
+    ffmpeg.stdout.pipe(res);
 
-ffmpeg.stderr.on('data', (data) => {
-    console.error('FFmpeg error:', data.toString());
-});
+    ffmpeg.stderr.on('data', (data) => {
+        console.error('FFmpeg error:', data.toString());
+    });
 
-ffmpeg.on('close', () => {
-    res.end();
-});
+    ffmpeg.on('close', () => {
+        res.end();
+    });
 
-ffmpeg.on('error', (error) => {
-    console.error('FFmpeg process error:', error);
-    res.status(500).send('Error processing video');
-});
+    ffmpeg.on('error', (error) => {
+        console.error('FFmpeg process error:', error);
+        res.status(500).send('Error processing video');
+    });
 });
 
 module.exports = router;
