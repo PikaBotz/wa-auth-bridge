@@ -14,6 +14,13 @@ router.get('/', async (req, res) => {
             message: "Session ID not provided"
         });
     }
+    if (!id.includes(SESSION_NAME)) {
+        return res.status(401).json({
+            status: false,
+            creator: "@PikaBotz",
+            message: "Unauthorised Session Id provided"
+        });
+    }
     try {
         await mongoose.connect(MONGODB_URL);
         const sessionId = id.replace(SESSION_NAME, '');
