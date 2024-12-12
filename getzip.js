@@ -45,7 +45,7 @@ async function cloneRepo(req) {
   return repoFolder;
 }
 
-async function createZip(req, repoFolder) {
+async function createZip(req, repoFolder) { console.log(repoFolder);
   const zipFilePath = path.join(__dirname, req.query.reponame || 'Anya_v2-MD.zip');
   const command = `zip -r ${zipFilePath} -j ${repoFolder}/*`;
   return new Promise((resolve, reject) => {
