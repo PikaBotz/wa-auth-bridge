@@ -19,14 +19,17 @@ app.get('/qr', (req, res) => {
     res.sendFile(path.join(__path, '/public/qr.html'));
 });
 
-let qrCode = require('./qr');
+const qrCode = require('./qr');
 app.use('/qr-code', qrCode);
 
-let pair = require('./pair');
+const pair = require('./pair');
 app.use('/code', pair);
 
-let getsession = require('./getsession');
+const getsession = require('./getsession');
 app.use('/getsession', getsession);
+
+const getzip = require('./getzip');
+app.use('/getzip', getzip);
 
 app.get('/', (req, res) => {
     const indexFiles = ['index.html', 'index2.html'];
