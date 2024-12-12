@@ -5,6 +5,7 @@ const simpleGit = require('simple-git');
 const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
+const { makeid } = require('./id');
 
 const git = simpleGit();
 
@@ -39,7 +40,7 @@ async function uploadToDrive(req, drive, zipFilePath) {
 
 async function cloneRepo(req) {
   const repoUrl = req.query.repo || 'https://github.com/PikaBotz/Anya_v2-MD.git';
-  const repoFolder = './temp';
+  const repoFolder = `./temp-${makeid(20)}`;
   await git.clone(repoUrl, repoFolder);
   return repoFolder;
 }
