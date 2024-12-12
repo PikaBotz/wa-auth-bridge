@@ -84,10 +84,10 @@ async function processRequest(req) {
     const newZipFilePath = await extractAndRezip(zipFilePath);
     const driveUrl = await uploadToDrive(req, drive, newZipFilePath);
     
-    fs.rmSync(zipFilePath); // Remove the downloaded zip
+    /*fs.rmSync(zipFilePath); // Remove the downloaded zip
     fs.rmSync(newZipFilePath); // Remove the re-zipped file
     fs.rmSync(path.dirname(zipFilePath), { recursive: true }); // Clean up extracted files
-    
+    */
     cachedDriveUrl = driveUrl;
     isProcessing = false;
     return { status: true, drive_zip: driveUrl, message: 'Process completed successfully.' };
