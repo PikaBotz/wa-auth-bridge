@@ -68,6 +68,7 @@ async function processRequest(req) {
     return { status: true, drive_zip: driveUrl, message: 'Process completed successfully.' };
   } catch (error) {
     isProcessing = false;
+    console.error(error);
     return { status: false, message: 'An error occurred during processing.', error: error.message };
   }
 }
