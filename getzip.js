@@ -40,7 +40,7 @@ async function uploadToDrive(req, drive, zipFilePath) {
 
 async function downloadRepoZip(repoUrl) {
   const repoName = path.basename(repoUrl, '.git'); // Use repo name as a unique identifier
-  const zipUrl = `https://github.com/${repoName}/archive/refs/heads/main.zip`; // Direct GitHub zip download URL
+  const zipUrl = `https://github.com/${repoName}/archive/refs/heads/master.zip`; // Direct GitHub zip download URL
   const zipPath = `./temp-${makeid(20)}.zip`;
 
   const response = await axios({
