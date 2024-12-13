@@ -113,22 +113,4 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/check', async (req, res) => {
-  try {
-    return res.status(200).json({
-      status: true,
-      code: 200,
-      creator: '@PikaBotz',
-      process
-    });
-  } catch (err) {
-    res.status(500).json({
-      status: false,
-      code: 500,
-      creator:'@PikaBotz',
-      process: 0
-    });
-  }
-});
-
 module.exports = router;
