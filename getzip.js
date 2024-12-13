@@ -93,12 +93,7 @@ router.get('/', async (req, res) => {
   } catch (error) {
     console.error("Error processing request:", error);
     if (!res.headersSent) {
-      return res.status(500).json({
-        status: false,
-        code: 500,
-        creator: '@PikaBotz',
-        message: "Error processing your request. Error: " + error.message
-      });
+      res.status(500).send("Error processing your request. Error: " + error.message);
     }
   }
 });
