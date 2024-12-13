@@ -1,194 +1,102 @@
-const express = require('express');
-const router = express.Router();
-const { google } = require('googleapis');
-const fs = require('fs');
-const path = require('path');
 const axios = require('axios');
-const { exec } = require('child_process');
-const unzipper = require('unzipper'); // For extracting the zip
-const { makeid } = require('./id');
-const { Readable } = require('stream');
-
-const folderId = '1Sj055xL91lO2ua4iGw0EICeuHj4yJsr2';
-const credentials = require('./assets/celtic-ego-396408-44fca25d5177.json');
-
-let isProcessing = false;
-let cachedDriveUrl = '';
-
-async function authenticateGoogle() {
-  const auth = new google.auth.GoogleAuth({
-    credentials: credentials,
-    scopes: ['https://www.googleapis.com/auth/drive.file'],
-  });
-  return google.drive({ version: 'v3', auth });
-}
-
-async function uploadToDrive(req, drive, zipFilePath) {
-  const fileMetadata = { name: req.query.reponame || 'Anya_v2-MD.zip', parents: [folderId] };
-  const media = { mimeType: 'application/zip', body: fs.createReadStream(zipFilePath) };
-  const res = await drive.files.create({
-    resource: fileMetadata,
-    media: media,
-    fields: 'id',
-  });
-  await drive.permissions.create({
-    fileId: res.data.id,
-    requestBody: { role: 'reader', type: 'anyone' },
-  });
-  return `https://drive.google.com/uc?id=${res.data.id}&export=download`;
-}
-
-async function downloadRepoZip(repoUrl) {
-  const repoName = repoUrl; //path.basename(repoUrl, '.git'); // Use repo name as a unique identifier
-  const zipUrl = `${repoName}/archive/refs/heads/master.zip`; // Direct GitHub zip download URL
-  const zipPath = `./temp-${makeid(20)}.zip`;
-
-  const response = await axios({
-    method: 'get',
-    url: zipUrl,
-    responseType: 'stream',
-  });
-  
-  const writer = fs.createWriteStream(zipPath);
-  response.data.pipe(writer);
-  
-  return new Promise((resolve, reject) => {
-    writer.on('finish', () => resolve(zipPath));
-    writer.on('error', reject);
-  });
-}
-
-async function extractAndRezip(zipFilePath) {
-  const tempFolder = `./temp-${makeid(20)}`;
-  const zip = fs.createReadStream(zipFilePath).pipe(unzipper.Extract({ path: tempFolder }));
-  
-  return new Promise((resolve, reject) => {
-    zip.on('close', () => {
-      const mainFolder = fs.readdirSync(tempFolder)[0]; // Get the main folder name from the extracted contents
-      const folderToZip = path.join(tempFolder, mainFolder);
-
-      const newZipFilePath = path.join(__dirname, 'Anya_v2-MD.zip');
-      const command = `zip -r ${newZipFilePath} ${folderToZip}/*`;
-      exec(command, (err) => (err ? reject(err) : resolve(newZipFilePath)));
-    });
-    zip.on('error', reject);
-  });
-}
-
-async function processRequest(req) {
-  if (isProcessing) return { status: true, drive_zip: cachedDriveUrl, message: 'Returning cached URL.' };
-  isProcessing = true;
-  try {
-    const drive = await authenticateGoogle();
-    const zipFilePath = await downloadRepoZip(req.query.repo);
-    const newZipFilePath = await extractAndRezip(zipFilePath);
-    const driveUrl = await uploadToDrive(req, drive, newZipFilePath);
-    
-    /*fs.rmSync(zipFilePath); // Remove the downloaded zip
-    fs.rmSync(newZipFilePath); // Remove the re-zipped file
-    fs.rmSync(path.dirname(zipFilePath), { recursive: true }); // Clean up extracted files
-    */
-    cachedDriveUrl = driveUrl;
-    isProcessing = false;
-    return { status: true, drive_zip: driveUrl, message: 'Process completed successfully.' };
-  } catch (error) {
-    isProcessing = false;
-    console.error(error);
-    return { status: false, message: 'An error occurred during processing.', error: error.message };
-  }
-}
-
-router.get('/', async (req, res) => {
-  const result = await processRequest(req);
-  res.json(result);
-});
-
-module.exports = router;
-
-
-
-
-
-
-/*const express = require('express');
-const router = express.Router();
-const { google } = require('googleapis');
-const simpleGit = require('simple-git');
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
-const { makeid } = require('./id');
+const AdmZip = require('adm-zip');
+const express = require('express');
+let router = express.Router();
 
-const git = simpleGit();
+let owner = 'PikaBotz';
+let repo = 'Anya_v2-MD';
+const foldername = 'temp';
 
-const folderId = '1Sj055xL91lO2ua4iGw0EICeuHj4yJsr2';
-const credentials = require('./assets/celtic-ego-396408-44fca25d5177.json');
-
-let isProcessing = false;
-let cachedDriveUrl = '';
-
-async function authenticateGoogle() {
-  const auth = new google.auth.GoogleAuth({
-    credentials: credentials,
-    scopes: ['https://www.googleapis.com/auth/drive.file'],
-  });
-  return google.drive({ version: 'v3', auth });
-}
-
-async function uploadToDrive(req, drive, zipFilePath) {
-  const fileMetadata = { name: req.query.reponame || 'Anya_v2-MD.zip', parents: [folderId] };
-  const media = { mimeType: 'application/zip', body: fs.createReadStream(zipFilePath) };
-  const res = await drive.files.create({
-    resource: fileMetadata,
-    media: media,
-    fields: 'id',
-  });
-  await drive.permissions.create({
-    fileId: res.data.id,
-    requestBody: { role: 'reader', type: 'anyone' },
-  });
-  return `https://drive.google.com/uc?id=${res.data.id}&export=download`;
-}
-
-async function cloneRepo(req) {
-  const repoUrl = req.query.repo || 'https://github.com/PikaBotz/Anya_v2-MD.git';
-  const repoFolder = `./temp-${makeid(20)}`;
-  await git.clone(repoUrl, repoFolder);
-  return repoFolder;
-}
-
-async function createZip(req, repoFolder) { console.log(repoFolder);
-  const zipFilePath = path.join(__dirname, req.query.reponame || 'Anya_v2-MD.zip');
-  const command = `zip -r ${zipFilePath} -j ${repoFolder}/*`;
-  return new Promise((resolve, reject) => {
-    exec(command, (err) => (err ? reject(err) : resolve(zipFilePath)));
-  });
-}
-
-async function processRequest(req) {
-  if (isProcessing) return { status: true, drive_zip: cachedDriveUrl, message: 'Returning cached URL.' };
-  isProcessing = true;
+async function fetchLatestCommit(req) {
+  if (req.query.owner) owner = req.query.owner;
+  if (req.query.repo) repo = req.query.repo;
   try {
-    const drive = await authenticateGoogle();
-    const repoFolder = await cloneRepo(req);
-    const zipFilePath = await createZip(req, repoFolder);
-    const driveUrl = await uploadToDrive(req, drive, zipFilePath);
-    fs.rmSync(repoFolder, { recursive: true, force: true });
-    fs.rmSync(zipFilePath);
-    cachedDriveUrl = driveUrl;
-    isProcessing = false;
-    return { status: true, drive_zip: driveUrl, message: 'Process completed successfully.' };
+    const { data: _branch } = await axios.get(`https://api.github.com/repos/${owner}/${repo}/branches`, {
+      headers: { 'User-Agent': 'Node.js' },
+    });
+    const branches = _branch.data;
+    const __latest = branches
+    .filter(branch => branch.name === 'master' || branch.name === 'main')[0];
+    const __brName = __latest.name;
+    const __brCommit = __latest.commit.sha;
+    const filename = `${repo}-${__brName}-${__brCommit}.zip`;
+    const zipPath = path.join(__dirname, foldername, filename);
+    if (fs.existsSync(zipPath)) {
+      return { filepath: zipPath, __brCommit };
+    }
+    fs.readdirSync(foldername).forEach(file => {
+      const filePath = path.join(foldername, file);
+      const stat = fs.lstatSync(filePath);
+      if (stat.isDirectory()) {
+        fs.rmSync(filePath, { recursive: true, force: true });
+      } else {
+        fs.unlinkSync(filePath);
+      }
+    });
+    const zipDownloadUrl = `https://github.com/${owner}/${repo}/archive/refs/heads/${__brName}.zip`;
+    const writer = fs.createWriteStream(zipPath);
+    const response = await axios({
+      url: zipDownloadUrl,
+      method: 'GET',
+      responseType: 'stream',
+    });
+    response.data.pipe(writer);
+    await new Promise((resolve, reject) => {
+      writer.on('finish', resolve);
+      writer.on('error', reject);
+    });
+    const extractPath = path.join(__dirname, foldername, 'extracted');
+    if (fs.existsSync(extractPath)) {
+      fs.rmSync(extractPath, { recursive: true, force: true });
+    }
+    fs.mkdirSync(extractPath);
+    const zip = new AdmZip(zipPath);
+    zip.extractAllTo(extractPath, true);
+    const targetFolder = path.join(extractPath, `${repo}-${isMaster ? 'master' : 'main'}`);
+    const newZipPath = path.join(__dirname, foldername, `${repo}-${__brName}-latest.zip`);
+    const newZip = new AdmZip();
+    if (fs.existsSync(targetFolder)) {
+      newZip.addLocalFolder(targetFolder);
+      newZip.writeZip(newZipPath);
+      return { filepath: newZipPath, __brCommit };
+    } else {
+      console.error(`Target folder ${targetFolder} does not exist.`);
+      throw new Error(`Target folder ${targetFolder} does not exist.`);
+    }
   } catch (error) {
-    isProcessing = false;
-    console.error(error);
-    return { status: false, message: 'An error occurred during processing.', error: error.message };
+    console.error(`Error fetching data: ${error.message}`);
+    throw error;
   }
 }
 
 router.get('/', async (req, res) => {
-  const result = await processRequest(req);
-  res.json(result);
+  try {
+    if (res.headersSent) {
+      console.log("Send Zip headers already sent, skipping response");
+      return;
+    }
+    const result = await fetchLatestCommit(req, res);
+    req.on('aborted', () => {
+      console.log("Request aborted by the client for /getzip.");
+    });
+    res.download(result.filepath, (err) => {
+      if (err) {
+        if (!res.headersSent) {
+          console.error(`Error sending file: ${err}`);
+          res.status(500).send("Error downloading the file. Error: " + err);
+        } else {
+          console.error("Error occurred after headers were sent:", err.message);
+        }
+      }
+    });
+  } catch (error) {
+    console.error("Error processing request:", error);
+    if (!res.headersSent) {
+      res.status(500).send("Error processing your request, Error: " + error.message);
+    }
+  }
 });
 
 module.exports = router;
-*/
