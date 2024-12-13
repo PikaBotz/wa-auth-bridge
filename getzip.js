@@ -12,13 +12,13 @@ const foldername = 'temp';
 async function fetchLatestCommit(req) {
   if (req.query.owner) owner = req.query.owner;
   if (req.query.repo) repo = req.query.repo;
+
   try {
-    const { data: _branch } = await axios.get(`https://api.github.com/repos/${owner}/${repo}/branches`, {
+    const { data: branches } = await axios.get(`https://api.github.com/repos/${owner}/${repo}/branches`, {
       headers: { 'User-Agent': 'Node.js' },
     });
-    const branches = _branch.data;
-    const __latest = branches
-    .filter(branch => branch.name === 'master' || branch.name === 'main')[0];
+    const __latest = branches.find(branch => branch.name === 'master' || branch.name === 'main');
+    if (!__latest) throw new Error('No suitable branch found (master or main).');
     const __brName = __latest.name;
     const __brCommit = __latest.commit.sha;
     const filename = `${repo}-${__brName}-${__brCommit}.zip`;
@@ -54,17 +54,15 @@ async function fetchLatestCommit(req) {
     fs.mkdirSync(extractPath);
     const zip = new AdmZip(zipPath);
     zip.extractAllTo(extractPath, true);
-    const targetFolder = path.join(extractPath, `${repo}-${isMaster ? 'master' : 'main'}`);
-    const newZipPath = path.join(__dirname, foldername, `${repo}-${__brName}-latest.zip`);
-    const newZip = new AdmZip();
-    if (fs.existsSync(targetFolder)) {
-      newZip.addLocalFolder(targetFolder);
-      newZip.writeZip(newZipPath);
-      return { filepath: newZipPath, __brCommit };
-    } else {
-      console.error(`Target folder ${targetFolder} does not exist.`);
+    const targetFolder = path.join(extractPath, `${repo}-${__brName}`);
+    if (!fs.existsSync(targetFolder)) {
       throw new Error(`Target folder ${targetFolder} does not exist.`);
     }
+    const newZipPath = path.join(__dirname, foldername, `${repo}-${__brName}-latest.zip`);
+    const newZip = new AdmZip();
+    newZip.addLocalFolder(targetFolder);
+    newZip.writeZip(newZipPath);
+    return { filepath: newZipPath, __brCommit };
   } catch (error) {
     console.error(`Error fetching data: ${error.message}`);
     throw error;
@@ -74,10 +72,11 @@ async function fetchLatestCommit(req) {
 router.get('/', async (req, res) => {
   try {
     if (res.headersSent) {
+    const result = await fetchLatestCommit(req);
       console.log("Send Zip headers already sent, skipping response");
       return;
     }
-    const result = await fetchLatestCommit(req, res);
+    const result = await fetchLatestCommit(req);
     req.on('aborted', () => {
       console.log("Request aborted by the client for /getzip.");
     });
@@ -94,7 +93,7 @@ router.get('/', async (req, res) => {
   } catch (error) {
     console.error("Error processing request:", error);
     if (!res.headersSent) {
-      res.status(500).send("Error processing your request, Error: " + error.message);
+      res.status(500).send("Error processing your request. Error: " + error.message);
     }
   }
 });
