@@ -7,11 +7,13 @@ let router = express.Router();
 
 let owner = 'PikaBotz';
 let repo = 'Anya_v2-MD';
+let suffix = 'latest';
 const foldername = 'temp';
 
 async function fetchLatestCommit(req) {
   if (req.query.owner) owner = req.query.owner;
   if (req.query.repo) repo = req.query.repo;
+  if (req.query.suffix) suffix = req.query.suffix;
 
   try {
     const { data: branches } = await axios.get(`https://api.github.com/repos/${owner}/${repo}/branches`, {
@@ -21,7 +23,7 @@ async function fetchLatestCommit(req) {
     if (!__latest) throw new Error('No suitable branch found (master or main).');
     const __brName = __latest.name;
     const __brCommit = __latest.commit.sha;
-    const filename = `${repo}-${__brName}-${__brCommit}.zip`;
+    const filename = `${repo}-${__brName}-${suffix}.zip`;
     const zipPath = path.join(__dirname, foldername, filename);
     if (fs.existsSync(zipPath)) {
       return { filepath: zipPath, __brCommit };
@@ -58,7 +60,7 @@ async function fetchLatestCommit(req) {
     if (!fs.existsSync(targetFolder)) {
       throw new Error(`Target folder ${targetFolder} does not exist.`);
     }
-    const newZipPath = path.join(__dirname, foldername, `${repo}-${__brName}-latest.zip`);
+    const newZipPath = path.join(__dirname, foldername, `${repo}-${__brName}-${suffix}.zip`);
     const newZip = new AdmZip();
     newZip.addLocalFolder(targetFolder);
     newZip.writeZip(newZipPath);
