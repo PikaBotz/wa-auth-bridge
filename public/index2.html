@@ -266,6 +266,31 @@ img {
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 70%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 70%, rgba(0, 0, 0, 0) 100%);
 }
+
+#loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999; /* Ensure it's on top of everything */
+}
+
+.loading-text {
+  color: white;
+  font-size: 2rem;
+  font-family: 'Graduate', Arial, sans-serif;
+  animation: fade 1.5s infinite;
+}
+
+@keyframes fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
   </style>
 </head>
 
@@ -317,6 +342,14 @@ setInterval(() => {
             console.error('Error fetching version:', error);
             document.getElementById('version').textContent = 'Version error'; 
         });
+  window.addEventListener("load", () => {
+    const loadingScreen = document.getElementById("loading-screen");
+    loadingScreen.style.opacity = 0;
+    setTimeout(() => loadingScreen.style.display = "none", 500);
+  });
 </script>
+<div id="loading-screen">
+  <div class="loading-text">Loading...</div>
+</div>
 </body>
 </html>
