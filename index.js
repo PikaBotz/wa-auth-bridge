@@ -19,6 +19,10 @@ app.get('/qr', (req, res) => {
     res.sendFile(path.join(__path, '/public/qr.html'));
 });
 
+app.get('/zip', (req, res) => {
+    res.sendFile(path.join(__path, '/public/zip.html'));
+});
+
 const qrCode = require('./qr');
 app.use('/qr-code', qrCode);
 
