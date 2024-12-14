@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Busy • Zip Pending</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Graduate&family=Gruppo&family=Playwrite+NG+Modern+Guides&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Gruppo&family=Playwrite+NG+Modern+Guides&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Graduate&family=Gruppo&family=Playwrite+NG+Modern+Guides&family=Rokkitt:ital,wght@0,100..900;1,100..900&display=swap');
+        body {
+            background-color: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 90vh;
+            margin: 0;
+        }
+
+        .title {
+            font-family: 'Gruppo', Arial, sans-serif;
+            font-size: 4em; 
+            color: white;
+            margin-top: -120px;
+            margin-bottom: 100px; 
+            text-align: center; 
+        }
+        
+        .title2 {
+            font-family: 'Graduate', Arial, sans-serif;
+            font-size: 1em;
+            color: white;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .circle {
+            width: 120px; 
+            height: 120px; 
+            border-radius: 50%;
+            background-color: black;
+            border: 2px solid white; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 36px;
+            font-family: 'Graduate', Arial, sans-serif;
+            position: relative;
+            transition: background-color 1s;
+        }
+
+        .circle.white {
+            background-color: white;
+            color: black;
+        }
+
+        .text {
+            position: absolute;
+            font-size: 18px;
+        }
+
+        .countdown {
+            z-index: 1;
+        }
+
+        .footer {
+            font-family: 'Gruppo', Arial, sans-serif;
+            font-size: 1em; 
+            color: rgba(255, 255, 255, 0.7);
+            background-color: black;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 10px 0;
+            z-index: 999;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+    </style>
+</head>
+<body>
+<div class="title">SERVER BUSY</div>
+<div class="title2">Getting zip in...</div>
+<div class="circle">
+    <div class="countdown" id="countdown">60s</div>
+    <div class="text" id="text"></div>
+</div>
+<script>
+    let time = 60;
+    const countdownElement = document.getElementById("countdown");
+    const circleElement = document.querySelector(".circle");
+    const textElement = document.getElementById("text");
+    function startCountdown() {
+        const interval = setInterval(() => {
+            time--;
+            countdownElement.innerText = time + 's';
+            if (time < 10) {
+                countdownElement.style.color = "red";
+            }
+            if (time <= 0) {
+                clearInterval(interval);
+                countdownElement.innerText = ''; 
+                circleElement.classList.add("white");
+                textElement.style.fontWeight = "bold"
+                textElement.innerText = "Done.";
+                const currentPath =  window.location.origin + window.location.pathname;
+                const currentParams = new URLSearchParams(window.location.search);
+                if (currentParams.toString()) {
+                    window.location.href = currentPath + '?' + currentParams;
+                } else {
+                    window.location.href = currentPath;
+                }
+            }
+        }, 1000);
+    }
+    setTimeout(() => {
+        startCountdown();
+    }, 1000);
+</script>
+<div class="footer">
+    © | ® - PikaBotz | OldUser
+</div>
+</body>
+</html>
