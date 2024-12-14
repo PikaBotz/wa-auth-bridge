@@ -8,6 +8,7 @@ let router = express.Router();
 let owner = 'PikaBotz';
 let repo = 'Anya_v2-MD';
 let suffix = 'latest';
+let isBusy = false;
 const foldername = 'temp';
 
 async function fetchLatestCommit(req) {
@@ -28,6 +29,7 @@ async function fetchLatestCommit(req) {
     if (fs.existsSync(zipPath)) {
       return { filepath: zipPath, __brCommit };
     }
+    isBusy = true;
     fs.readdirSync(foldername).forEach(file => {
       const filePath = path.join(foldername, file);
       const stat = fs.lstatSync(filePath);
@@ -64,8 +66,10 @@ async function fetchLatestCommit(req) {
     const newZip = new AdmZip();
     newZip.addLocalFolder(targetFolder);
     newZip.writeZip(newZipPath);
+    isBusy = false;
     return { filepath: newZipPath, __brCommit };
   } catch (error) {
+    isBusy = false;
     console.error(`Error fetching data: ${error.message}`);
     throw error;
   }
@@ -73,6 +77,10 @@ async function fetchLatestCommit(req) {
 
 router.get('/', async (req, res) => {
   try {
+    if (isBusy) {
+      res.sendFile(path.join(__dirname, './public/zip_server_busy.html'));
+      return;
+    }
     if (res.headersSent) {
     const result = await fetchLatestCommit(req);
       console.log("Send Zip headers already sent, skipping response");
@@ -93,6 +101,7 @@ router.get('/', async (req, res) => {
       }
     });
   } catch (error) {
+    isBusy = false;
     console.error("Error processing request:", error);
     if (!res.headersSent) {
       res.status(500).send("Error processing your request. Error: " + error.message);
