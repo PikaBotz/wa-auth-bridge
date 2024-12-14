@@ -344,8 +344,9 @@ setInterval(() => {
         });
   window.addEventListener("load", () => {
     const loadingScreen = document.getElementById("loading-screen");
+    loadingScreen.style.transition = "opacity 1s ease-in-out";
     loadingScreen.style.opacity = 0;
-    setTimeout(() => loadingScreen.style.display = "none", 500);
+    setTimeout(() => loadingScreen.style.display = "none", 1000);
   });
 </script>
 <div id="loading-screen">
