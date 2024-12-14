@@ -13,9 +13,11 @@ const foldername = 'temp';
 
 async function fetchLatestCommit(req) {
   if (req.query.owner) owner = req.query.owner;
-  if (req.query.repo) repo = req.query.repo;
+  if (req.query.repo) {
+    const parsedRepo = req.query.repo.match(/\/([^/]+)(?:\.git)?$/);
+    repo = parsedRepo ? parsedRepo[1] : req.query.repo;
+  }
   if (req.query.suffix) suffix = req.query.suffix;
-
   try {
     const { data: branches } = await axios.get(`https://api.github.com/repos/${owner}/${repo}/branches`, {
       headers: { 'User-Agent': 'Node.js' },
@@ -75,7 +77,7 @@ async function fetchLatestCommit(req) {
   }
 }
 
-router.get('/', async (req, res) => { console.log(req);
+router.get('/', async (req, res) => {
   try {
     if (isBusy) {
       res.sendFile(path.join(__dirname, './public/zip_server_busy.html'));
