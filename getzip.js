@@ -75,7 +75,7 @@ async function fetchLatestCommit(req) {
   }
 }
 
-router.get('/', async (req, res) => {
+router.get('/', async (req, res) => { console.log(req);
   try {
     if (isBusy) {
       res.sendFile(path.join(__dirname, './public/zip_server_busy.html'));
