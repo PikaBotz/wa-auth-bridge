@@ -1,0 +1,280 @@
+<html>
+<head>
+    <title>ANYA VER.2 ZIP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Graduate&family=Gruppo&family=Playwrite+NG+Modern+Guides&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Gruppo&family=Playwrite+NG+Modern+Guides&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Graduate&family=Gruppo&family=Playwrite+NG+Modern+Guides&family=Rokkitt:ital,wght@0,100..900;1,100..900&display=swap');
+      meta[name="viewport"] {
+        content: "width=device-width, initial-scale=0.5";
+      }
+      
+      body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: black;
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 70vh;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            background-color: black;
+            background-size: cover;
+            width: 100%;
+        }
+
+        .title {
+            font-family: 'Gruppo', Arial, sans-serif;
+            font-size: 7em;
+            margin-bottom: 40%;
+            word-wrap: break-word;
+        }
+
+        .box {
+            background-color: black;
+            border: 2.5px solid white;
+            border-radius: 40px;
+            padding: 15px 25px; 
+            width: 85%;             
+            text-align: left;
+        }
+
+        .box h2 {
+            font-size: 4em; 
+            margin: 7px 0;
+            text-align: center;
+        }
+
+        .line {
+            border-top: 2px solid white;
+            margin: 0 -25px 20px -25px;
+        }
+
+        .option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0; 
+            position: relative;
+        }
+
+        .option div {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .option:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.7) 20%, rgba(255, 255, 255, 0.7) 80%, rgba(255, 255, 255, 0) 100%);
+        }
+
+        .option:first-child {
+            border-top: none;
+        }
+
+        .option h3 {
+            font-size: 2.5em; 
+            margin: 0;
+        }
+
+        .option p {
+            font-size: 1.8em; 
+            font-family: 'Rokkitt', Arial, sans-serif;
+            margin: 2px 0 0 0;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .download-btn {
+            font-family: 'Graduate', Arial, sans-serif;
+            flex-shrink: 0;
+            border: 2.5px solid white;
+            border-radius: 12px;
+            padding: 8px 15px; 
+            text-decoration: none;
+            color: white;
+            font-size: 2em; 
+            white-space: nowrap;
+        }
+
+        .footer {
+            font-family: 'Gruppo', Arial, sans-serif;
+            font-size: 2.5em; 
+            color: rgba(255, 255, 255, 0.7);
+            background-color: black;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 10px 0;
+            z-index: 999;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes glitch {
+            0% {
+                text-shadow: 5px 5px red, -5px -5px blue;
+                transform: translate(3px, 3px) skewX(-10deg);
+            }
+            20% {
+                text-shadow: -5px -5px red, 5px 5px blue;
+                transform: translate(-3px, -3px) skewX(10deg);
+            }
+            40% {
+                text-shadow: 5px -5px red, -5px 5px blue;
+                transform: translate(5px, -5px) skewX(-15deg);
+            }
+            60% {
+                text-shadow: -5px 5px red, 5px -5px blue;
+                transform: translate(-5px, 5px) skewX(15deg);
+            }
+            80% {
+                text-shadow: 3px -3px red, -3px 3px blue;
+                transform: translate(3px, -3px) skewX(-10deg);
+            }
+            100% {
+                text-shadow: 0 0 red, 0 0 blue;
+                transform: translate(0, 0) skewX(0);
+            }
+        }
+
+        .glitch {
+            animation: glitch 0.5s steps(2) 3;
+        }
+
+        .bot-highlight {
+            font-family: 'Gruppo', Arial, sans-serif;
+            color: #ff0000;
+            
+        }
+        
+        @media (max-width: 768px) {         
+            meta[name="viewport"] {
+                content: "width=device-width, initial-scale=1.3"; 
+            }
+            .title {
+                font-size: 3em;
+            }
+            .box {
+                width: 90%;
+            }
+            .box h2 {
+                font-size: 1.8em;
+            }
+            .option h3 {
+                font-size: 1.2em;
+            }
+            .option p {
+                font-size: 1em;
+            }
+            .download-btn {
+                font-size: 1.1em;
+                padding: 8px 12px;
+            }
+            .footer {
+                font-size: 0.9em;
+            }
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title">ANYA VER.2 ZIP</div>
+    <div class="box">
+        <h2>CHOOSE ZIP</h2>
+        <div class="line"></div>
+        <div class="option">
+            <div>
+                <h3>PANEL</h3>
+                <p>Download ready-to-run ZIP for panels.</p>
+            </div>
+            <a id="panel-download" class="download-btn">DOWNLOAD</a>
+        </div>
+        <div class="option">
+            <div>
+                <h3>OTHERS</h3>
+                <p>Download ZIP for local machines (e.g., Termux, VS Code, Windows, etc.).</p>
+            </div>
+            <a href="https://github.com/PikaBotz/Anya_v2-MD/archive/refs/heads/master.zip" class="download-btn">DOWNLOAD</a>
+        </div>
+    </div>
+</div>
+<script>  
+  const rootUrl = window.location.origin; 
+  const suffix = "panel"; 
+  const panelDownloadUrl = `${rootUrl}/getzip?suffix=${suffix}`; 
+  document.getElementById("panel-download").href = panelDownloadUrl;
+</script> 
+   <div class="footer">
+        © | ® - PikaBotz | OldUser
+    </div>
+    <script>
+        const titleElement = document.querySelector('.title');
+        const originalText = 'ANYA VER.2 ZIP';
+        const glitchText = '@PIKA<span class="bot-highlight">BOT</span>Z INC.';
+        let isOriginal = true;
+        setInterval(() => {
+            titleElement.classList.add('glitch');
+            setTimeout(() => {
+                titleElement.innerHTML = isOriginal ? glitchText : originalText;
+                isOriginal = !isOriginal;
+                titleElement.classList.remove('glitch');
+            }, 500);
+        }, 3000);    
+    const buttons = document.querySelectorAll('.download-btn');
+    buttons.forEach((button, index) => {
+        button.addEventListener('click', function handleClick() {
+            button.style.backgroundColor = "white";
+            button.style.color = "black";
+            if (index === 0) {              
+                let percentage = 0;
+                const interval = 1000; 
+                const increment = 2.6;
+                button.disabled = true;
+                const progressInterval = setInterval(() => {
+                    percentage += increment;
+                    if (percentage >= 100) {
+                        percentage = 100;
+                        clearInterval(progressInterval);
+                        setTimeout(() => {
+                            button.textContent = "DOWNLOAD";
+                            button.style.backgroundColor = ""; 
+                            button.style.color = "";
+                            button.disabled = false;
+                        }, 1000);
+                    }
+                    button.textContent = `${percentage.toFixed(1)}%`;
+                }, interval);
+            } else {
+                const originalText = button.textContent;
+                button.textContent = "WORKING...";
+                button.disabled = true;
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.backgroundColor = ""; 
+                    button.style.color = "";
+                    button.disabled = false;
+                }, 10000); 
+            }
+        });
+    });
+</script>
+</body>
+</html>
