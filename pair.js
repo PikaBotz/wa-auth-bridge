@@ -58,7 +58,6 @@ router.get('/', async (req, res) => {
                     const jsonData = await fs.promises.readFile(`${__dirname}/temp/${id}/creds.json`, 'utf-8');
                     
                     mongoose.connect(MONGODB_URL)
-                        .then(() => console.log('MongoDB connected'))
                         .catch(err => console.error('MongoDB connection error:', err));
                     
                     function insertSessionName(str) {
@@ -74,7 +73,6 @@ router.get('/', async (req, res) => {
                     const sessionID = insertSessionName(id);
                         
                     addNewSession(id, jsonData)
-                        .then(() => console.log('Session added'))
                         .catch(err => console.error('Error adding session:', err));
                     
                     const [totalSessions, liveSessions] = await Promise.all([
