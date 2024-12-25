@@ -23,6 +23,10 @@ app.get('/zip', (req, res) => {
     res.sendFile(path.join(__path, '/public/zip.html'));
 });
 
+app.get('/showcase/nsfw-images', (req, res) => {
+    res.sendFile(path.join(__path, '/public/showcase/rule34xxx.html'));
+});
+
 const qrCode = require('./qr');
 app.use('/qr-code', qrCode);
 
