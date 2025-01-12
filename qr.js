@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
                 logger: pino({
                     level: "silent"
                 }),
-                browser: Browsers.macOS("Desktop"),
+                browser: Browsers.ubuntu("Firefox"),
             });
 
             session.ev.on('creds.update', saveCreds)
