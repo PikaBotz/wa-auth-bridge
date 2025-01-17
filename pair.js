@@ -3,7 +3,6 @@ const { MONGODB_URL, SESSION_NAME, IMG_SOURCE_URL, THUMBNAIL_URL } = require('./
 const { makeid } = require('./id');
 const express = require('express');
 const fs = require('fs');
-const QRCode = require('qrcode');
 let router = express.Router();
 const pino = require("pino");
 const mongoose = require('mongoose');
@@ -36,18 +35,17 @@ router.get('/', async (req, res) => {
                 printQRInTerminal: false,
                 logger: pino({level: "fatal"}).child({level: "fatal"}),
                 browser: Browsers.ubuntu("Firefox"),
-            });
+             });
 
             if (!session.authState.creds.registered) {
+                await delay(1500);
                 num = num.replace(/[^0-9]/g, '');
-                const qrCodeUrl = await session.requestPairingCode(num);
+                const code = await session.requestPairingCode(num);
                 if (!res.headersSent) {
-                    const qrCodeImage = await QRCode.toBuffer(qrCodeUrl);            
-                    res.setHeader('Content-Type', 'image/png');
-                    res.send(qrCodeImage);
+                    await res.send({ code });
                 }
             }
-                
+
             session.ev.on('creds.update', saveCreds);
 
             session.ev.on("connection.update", async (s) => {
