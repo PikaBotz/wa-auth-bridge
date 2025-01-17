@@ -21,7 +21,7 @@ function removeFile(FilePath) {
     fs.rmSync(FilePath, { recursive: true, force: true });
 };
 
-router.get('/generate-qrcode', async (req, res) => {
+router.get('/', async (req, res) => {
     const id = makeid(20);
     let num = req.query.number;
 
