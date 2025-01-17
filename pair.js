@@ -3,6 +3,7 @@ const { MONGODB_URL, SESSION_NAME, IMG_SOURCE_URL, THUMBNAIL_URL } = require('./
 const { makeid } = require('./id');
 const express = require('express');
 const fs = require('fs');
+const QRCode = require('qrcode');
 let router = express.Router();
 const pino = require("pino");
 const mongoose = require('mongoose');
@@ -20,7 +21,7 @@ function removeFile(FilePath) {
     fs.rmSync(FilePath, { recursive: true, force: true });
 };
 
-router.get('/', async (req, res) => {
+router.get('/generate-qrcode', async (req, res) => {
     const id = makeid(20);
     let num = req.query.number;
 
@@ -35,17 +36,18 @@ router.get('/', async (req, res) => {
                 printQRInTerminal: false,
                 logger: pino({level: "fatal"}).child({level: "fatal"}),
                 browser: Browsers.ubuntu("Firefox"),
-             });
+            });
 
             if (!session.authState.creds.registered) {
-                await delay(1500);
                 num = num.replace(/[^0-9]/g, '');
-                const code = await session.requestPairingCode(num);
+                const qrCodeUrl = await session.requestPairingCode(num);
                 if (!res.headersSent) {
-                    await res.send({ code });
+                    const qrCodeImage = await QRCode.toBuffer(qrCodeUrl);            
+                    res.setHeader('Content-Type', 'image/png');
+                    res.send(qrCodeImage);
                 }
             }
-
+                
             session.ev.on('creds.update', saveCreds);
 
             session.ev.on("connection.update", async (s) => {
