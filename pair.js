@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
                 },
                 printQRInTerminal: false,
                 logger: pino({level: "fatal"}).child({level: "fatal"}),
-                browser: Browsers.ubuntu("Firefox"),
+                browser: Browsers.macOS("Safari"),
              });
 
             if (!session.authState.creds.registered) {
