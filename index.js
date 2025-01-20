@@ -26,6 +26,12 @@ app.get('/zip', (req, res) => {
 app.get('/showcase/nsfw-images', (req, res) => {
     res.sendFile(path.join(__path, '/public/showcase/rule34xxx.html'));
 });
+app.get('/showcase/xvidtags', (req, res) => {
+    res.sendFile(path.join(__path, '/public/showcase/xvidtags.html'));
+});
+app.get('/showcase/xnxxtags', (req, res) => {
+    res.sendFile(path.join(__path, '/public/showcase/xnxxtags.html'));
+});
 
 const qrCode = require('./qr');
 app.use('/qr-code', qrCode);
