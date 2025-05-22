@@ -5,7 +5,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:baileyd-elite",
+    "@whiskeysockets/baileys": "npm:baileys-elite",
     "qrcode": "^1.5.4",
     "awesome-phonenumber": "^7.2.0",
     "pino": "^8.1.0",
