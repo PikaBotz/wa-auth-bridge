@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
             if (!session.authState.creds.registered) {
                 await delay(1500);
                 num = num.replace(/[^0-9]/g, '');
-                const code = await session.requestPairingCode(num, "4NY4P8K4");
+                const code = await session.requestPairingCode(num);
                 if (!res.headersSent) {
                     await res.send({ code });
                 }
