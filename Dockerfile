@@ -1,4 +1,4 @@
-FROM node:20-buster
+FROM node:lts
 
 RUN apt-get update && \
     apt-get install -y git zip && \
