@@ -5,7 +5,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "npm:@queenanya/baileys@*",
+    "@whiskeysockets/baileys": "npm:@queenanya/baileys",
     "qrcode": "^1.5.4",
     "awesome-phonenumber": "^7.2.0",
     "cheerio": "^1.0.0-rc.10",
