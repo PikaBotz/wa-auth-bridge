@@ -1,15 +1,22 @@
-const express = require('express');
-const path = require('path');
-const bodyParser = require("body-parser");
+import express from 'express';
+import path from 'path';
+import bodyParser from 'body-parser';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+// ESM equivalents for __dirname and __path
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const __path = process.cwd();
 
 const app = express();
-const __path = process.cwd();
 const PORT = process.env.PORT || 8000;
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-//app.use(express.static(path.join(__path, 'public')));
+// Uncomment this if you want to serve static files
+// app.use(express.static(path.join(__path, 'public')));
 
 app.get('/pair', (req, res) => {
     res.sendFile(path.join(__path, '/public/pair.html'));
@@ -26,23 +33,26 @@ app.get('/zip', (req, res) => {
 app.get('/showcase/nsfw-images', (req, res) => {
     res.sendFile(path.join(__path, '/public/showcase/rule34xxx.html'));
 });
+
 app.get('/showcase/xvidtags', (req, res) => {
     res.sendFile(path.join(__path, '/public/showcase/xvidtags.html'));
 });
+
 app.get('/showcase/xnxxtags', (req, res) => {
     res.sendFile(path.join(__path, '/public/showcase/xnxxtags.html'));
 });
 
-const qrCode = require('./qr');
+// Import routes using dynamic import paths
+import qrCode from './qr.js';
 app.use('/qr-code', qrCode);
 
-const pair = require('./pair');
+import pair from './pair.js';
 app.use('/code', pair);
 
-const getsession = require('./getsession');
+import getsession from './getsession.js';
 app.use('/getsession', getsession);
 
-const getzip = require('./getzip');
+import getzip from './getzip.js';
 app.use('/getzip', getzip);
 
 app.get('/', (req, res) => {
@@ -57,7 +67,7 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log('Server running on http://localhost:' + PORT);
+    console.log(`Server running on http://localhost:${PORT}`);
 });
 
-module.exports = app;
+export default app;
