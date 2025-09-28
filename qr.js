@@ -1,85 +1,87 @@
-const axios = require('axios');
-const { MONGODB_URL, SESSION_NAME, IMG_SOURCE_URL, THUMBNAIL_URL } = require('./config');
-const { makeid } = require('./id');
-const QRCode = require('qrcode');
-const express = require('express');
-const path = require('path');
-const fs = require('fs');
-const pino = require("pino");
-const mongoose = require('mongoose');
-const { addNewSession, Session, TotalSessions, LiveSessions } = require('./mongoose/sessionSchema');
-const {
-    default: makeWASocket,
+import axios from 'axios';
+import { MONGODB_URL, SESSION_NAME, IMG_SOURCE_URL, THUMBNAIL_URL } from './config.js';
+import { makeid } from './id.js';
+import QRCode from 'qrcode';
+import express from 'express';
+import path from 'path';
+import fs from 'fs';
+import pino from 'pino';
+import mongoose from 'mongoose';
+import { addNewSession, Session, TotalSessions, LiveSessions } from './mongoose/sessionSchema.js';
+import {
+    makeWASocket,
     useMultiFileAuthState,
     jidNormalizedUser,
     Browsers,
     delay,
     makeInMemoryStore,
-} = require("@whiskeysockets/baileys");
+} from '@whiskeysockets/baileys';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-const { readFile } = require("node:fs/promises")
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
-let router = express.Router()
+const router = express.Router();
 
 function removeFile(FilePath) {
     if (!fs.existsSync(FilePath)) return false;
     fs.rmSync(FilePath, {
         recursive: true,
         force: true
-    })
-};
+    });
+}
 
 router.get('/', async (req, res) => {
     const id = makeid(20);
+
     async function Getqr() {
-        const { state, saveCreds } = await useMultiFileAuthState('./temp/' + id)
+        const { state, saveCreds } = await useMultiFileAuthState('./temp/' + id);
         try {
-            let session = makeWASocket({
+            const session = makeWASocket({
                 auth: state,
                 printQRInTerminal: false,
-                logger: pino({
-                    level: "silent"
-                }),
-                browser: Browsers.ubuntu("Firefox"),
+                logger: pino({ level: 'silent' }),
+                browser: Browsers.ubuntu('Firefox'),
             });
 
-            session.ev.on('creds.update', saveCreds)
-            session.ev.on("connection.update", async (s) => {
+            session.ev.on('creds.update', saveCreds);
+
+            session.ev.on('connection.update', async (s) => {
                 const { connection, lastDisconnect, qr } = s;
+
                 if (qr) await res.end(await QRCode.toBuffer(qr));
-                if (connection == "open") {
-                    //await delay(5000);
+
+                if (connection === 'open') {
                     await delay(10000);
 
                     const jsonData = await fs.promises.readFile(`${__dirname}/temp/${id}/creds.json`, 'utf-8');
-                   
-                    mongoose.connect(MONGODB_URL)
-                        .catch(err => console.error('MongoDB connection error:', err));
-                    
+
+                    mongoose.connect(MONGODB_URL).catch(err => console.error('MongoDB connection error:', err));
+
                     function insertSessionName(str) {
                         if (str.length <= 4) {
-                            throw new Error("String must be longer than 4 characters.");
+                            throw new Error('String must be longer than 4 characters.');
                         }
                         const minIndex = 2;
                         const maxIndex = str.length - 2;
                         const randomIndex = Math.floor(Math.random() * (maxIndex - minIndex + 1)) + minIndex;
                         return str.slice(0, randomIndex) + SESSION_NAME + str.slice(randomIndex);
                     }
-                    
+
                     const sessionID = insertSessionName(id);
-                        
-                    addNewSession(id, jsonData)
-                        .catch(err => console.error('Error adding session:', err));
-                    
+
+                    addNewSession(id, jsonData).catch(err => console.error('Error adding session:', err));
+
                     const [totalSessions, liveSessions] = await Promise.all([
                         TotalSessions.findOne(),
                         LiveSessions.findOne()
                     ]);
-                    
+
                     const formatNumber = (num) => {
-                        if (num < 1000) {
-                            return num;
-                        }    
+                        if (num < 1000) return num;
+
                         const si = [
                             { value: 1, symbol: '' },
                             { value: 1e3, symbol: 'k' },
@@ -91,11 +93,12 @@ router.get('/', async (req, res) => {
                         ];
                         const rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
                         const i = si.findIndex(({ value }) => num < value);
-                        const { value, symbol } = si[i - 1];    
+                        const { value, symbol } = si[i - 1];
                         return (num / value).toFixed(2).replace(rx, '$1') + symbol;
-                    }
-                    
+                    };
+
                     const code = await session.sendMessage(session.user.id, { text: sessionID });
+
                     await session.sendMessage(session.user.id, {
                         text: `
 *☝🏻 Here's your Session ID !!*
@@ -126,16 +129,19 @@ router.get('/', async (req, res) => {
                     }, { quoted: code });
 
                     await delay(2000);
-                    await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD")
-                        .catch(err=> {});
+                    await session.groupAcceptInvite("KdKKsuHO8JDCmQwWxfzjpD").catch(() => {});
                     await delay(500);
-                    await session.newsletterFollow("120363193293157965@newsletter")
-                        .catch(err=> {});
-                    
+                    await session.newsletterFollow("120363193293157965@newsletter").catch(() => {});
                     await delay(100);
                     await session.ws.close();
-                    return await removeFile("temp/" + id);
-                } else if (connection === "close" && lastDisconnect && lastDisconnect.error && lastDisconnect.error.output.statusCode != 401) {
+
+                    return removeFile("temp/" + id);
+                } else if (
+                    connection === 'close' &&
+                    lastDisconnect &&
+                    lastDisconnect.error &&
+                    lastDisconnect.error.output.statusCode !== 401
+                ) {
                     await delay(10000);
                     Getqr();
                 }
@@ -146,11 +152,12 @@ router.get('/', async (req, res) => {
                     code: "Service Unavailable"
                 });
             }
-            console.log(err);
-            await removeFile("temp/" + id);
+            console.error(err);
+            removeFile("temp/" + id);
         }
     }
-    return await Getqr()
+
+    return await Getqr();
 });
 
-module.exports = router;
+export default router;

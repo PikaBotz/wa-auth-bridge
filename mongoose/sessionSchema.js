@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const sessionSchema = new mongoose.Schema({
     SessionID: String,
@@ -12,6 +12,16 @@ const sessionSchema = new mongoose.Schema({
 
 const Session = mongoose.model('Session', sessionSchema);
 
+const totalSessionsSchema = new mongoose.Schema({
+    count: { type: Number, default: 0 }
+});
+const TotalSessions = mongoose.model('TotalSessions', totalSessionsSchema);
+
+const liveSessionsSchema = new mongoose.Schema({
+    count: { type: Number, default: 0 }
+});
+const LiveSessions = mongoose.model('LiveSessions', liveSessionsSchema);
+
 const addNewSession = async (sessionID, creds) => {
     const newSession = new Session({
         SessionID: sessionID,
@@ -23,14 +33,4 @@ const addNewSession = async (sessionID, creds) => {
     await LiveSessions.updateOne({}, { $set: { count: liveCount } }, { upsert: true });
 };
 
-const totalSessionsSchema = new mongoose.Schema({
-    count: { type: Number, default: 0 }
-});
-const TotalSessions = mongoose.model('TotalSessions', totalSessionsSchema);
-
-const liveSessionsSchema = new mongoose.Schema({
-    count: { type: Number, default: 0 }
-});
-const LiveSessions = mongoose.model('LiveSessions', liveSessionsSchema);
-
-module.exports = { addNewSession, Session, TotalSessions, LiveSessions };
+export { addNewSession, Session, TotalSessions, LiveSessions };

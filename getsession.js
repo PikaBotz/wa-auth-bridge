@@ -1,9 +1,9 @@
-const { MONGODB_URL, SESSION_NAME } = require('./config');
-const express = require('express');
-const mongoose = require('mongoose');
-const { Session } = require('./mongoose/sessionSchema');
+import express from 'express';
+import mongoose from 'mongoose';
+import { MONGODB_URL, SESSION_NAME } from './config.js';
+import { Session } from './mongoose/sessionSchema.js';
 
-let router = express.Router();
+const router = express.Router();
 
 router.get('/', async (req, res) => {
     const id = req.query.id;
@@ -51,4 +51,4 @@ router.get('/', async (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;
