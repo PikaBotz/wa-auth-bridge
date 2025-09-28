@@ -1,7 +1,7 @@
 {
     "description": "qr/pair for anya v2/v3",
     "main": "./index.js",
-    "type": "module"
+    "type": "module",
     "scripts": {
     "start": "node index.js"
   },
