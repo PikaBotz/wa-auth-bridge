@@ -6,7 +6,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "*",
+    "@whiskeysockets/baileys": "latest",
     "qrcode": "*",
     "awesome-phonenumber": "*",
     "cheerio": "*",
