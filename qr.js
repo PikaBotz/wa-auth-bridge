@@ -14,7 +14,6 @@ import {
     jidNormalizedUser,
     Browsers,
     delay,
-    makeInMemoryStore,
 } from '@whiskeysockets/baileys';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'url';
