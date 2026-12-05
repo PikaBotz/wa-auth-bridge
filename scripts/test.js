@@ -263,6 +263,8 @@ await test("v1.0.2 log masking, SSE error helper & v1 UI invariants (odometer, s
   assert.ok(html.includes("renderAnimatedPhoneDigits(") && html.includes("phoneDigitOut"), "Phone input roll & fade-out animations must exist");
   assert.ok(html.includes("selectedDialOdo") && html.includes("flagRollIn"), "Country code roll & fade animations must exist");
   assert.ok(html.includes("mountCountdownText(") && html.includes("qrRetryTimer"), "Animated rate-limit countdown & auto-refresh QR must exist");
+  assert.ok(html.includes('wrap.className = "countdown-text"'), "mountCountdownText must wrap inline text so flex .status-line never splits into columns");
+  assert.ok(html.includes("height: 100vh;\n      height: 100dvh;") && html.includes("overflow: hidden;"), "Viewport must set 100vh fallback BEFORE 100dvh with overflow:hidden to prevent mobile vertical scroll");
 
   // Server-side HTML hydration prevents first-paint flicker and escapes HTML safely
   const rendered = renderUiHtml(html, {

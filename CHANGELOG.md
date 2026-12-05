@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Single-Line QR Timers (`public/v1/index.html`):** Expanded `.qr-progress-wrap` to full container width and locked `.qr-meta` to `white-space: nowrap; flex-wrap: nowrap` so `Refreshing QR in XXs • Session M:SS left` stays cleanly on one line across all mobile, tablet, and desktop screens.
 - **Zero First-Paint Branding & Footer Flicker (`lib/html.js`, `index.js`, `public/v1/index.html`):** Server-side renders `<title>`, `#brand-name`, `#brand-tagline`, `#footer-text`, and `window.__WA_BRIDGE_CONFIG__` on boot (`Cache-Control: no-cache`) so custom `.env` branding appears immediately on the very first byte with zero fallback flash on fresh restarts or reloads.
+- **Viewport Scroll Lock & Inline Countdown Text Flow (`public/v1/index.html`, `public/v1/404.html`):** Fixed `min-height: 100vh` overriding `100dvh` on mobile browsers by locking `html`/`body` to `height: 100vh; height: 100dvh; overflow: hidden` (with a `<= 540px` landscape-height scroll fallback), and wrapped `mountCountdownText()` output inside a single inline `<span class="countdown-text">` so flexbox `.status-line` error messages never split into broken columns around the rolling countdown number.
 - **Clean Footer (`public/v1/index.html`):** Removed the trailing `• Repository` link from the footer so only `FOOTER_TEXT` renders cleanly at the bottom.
 
 ---
