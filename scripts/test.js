@@ -261,6 +261,7 @@ await test("v1.0.2 log masking, SSE error helper & v1 UI invariants (odometer, s
   assert.ok(!html.includes("footer-repo-link"), "Footer must not render Repository link");
   assert.ok(!html.includes("digitBadge") && !html.includes("digitCountOdo"), "Phone digit counter must be removed");
   assert.ok(html.includes("renderAnimatedPhoneDigits(") && html.includes("phoneDigitOut"), "Phone input roll & fade-out animations must exist");
+  assert.ok(html.includes("phoneCharsLayer") && html.includes("phoneGhostLayer") && !html.includes("phoneVisualInner.innerHTML"), "Phone ghosts must live in an untouched layer so rapid backspace never restarts/freezes exit animations");
   assert.ok(html.includes("selectedDialOdo") && html.includes("flagRollIn"), "Country code roll & fade animations must exist");
   assert.ok(html.includes("mountCountdownText(") && html.includes("qrRetryTimer"), "Animated rate-limit countdown & auto-refresh QR must exist");
   assert.ok(html.includes('wrap.className = "countdown-text"'), "mountCountdownText must wrap inline text so flex .status-line never splits into columns");
