@@ -14,6 +14,7 @@
   * Serializes `creds.update` disk writes via `credsSaveQueue` and reconnects immediately (`0ms`) on `DisconnectReason.restartRequired` (`515`), capped at 2 reconnects.
   * Renders Baileys v7 QR codes with `errorCorrectionLevel: "L"` for reliable scanning.
   * Sends strictly **2 plain WhatsApp messages** upon `connection === "open"` (Message 1: Session ID; Message 2: quoted instructions + live stats — no ads, no images, no forced group/channel joins).
+* **`lib/html.js`** — Safe server-side HTML hydration (`renderUiHtml`, `escapeHtml`, `safeJsonForScript`) injecting `.env` branding and `window.__WA_BRIDGE_CONFIG__` on first paint.
 * **`lib/id.js`** — Cryptographically secure `makeId()` (`crypto.randomBytes`), `buildPublicSessionId()`, `parsePublicSessionId()`, and `sanitizePhoneNumber()`.
 * **`lib/middleware.js`** — Zero-dependency security headers, `CORS_ORIGINS` allowlist, and bounded sliding-window IP rate limiter.
 * **`routes/{pair,session}.js`** — REST, SSE, white-label config, and legacy compatibility routers.

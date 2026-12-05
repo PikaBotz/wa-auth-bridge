@@ -15,8 +15,10 @@ import {
   SESSION_FETCH_ALIAS,
   UI_RESOLUTION,
   UI_VERSION,
+  getPublicUiConfig,
 } from "./config.js";
 import { connectDatabase, isDbConnected } from "./db/sessionModel.js";
+import { renderUiHtml } from "./lib/html.js";
 import { log } from "./lib/logger.js";
 import { corsMiddleware, securityHeaders } from "./lib/middleware.js";
 import {
@@ -42,6 +44,10 @@ const candidateUiDir = path.join(PUBLIC_DIR, UI_VERSION);
 const activeUiDir = fs.existsSync(path.join(candidateUiDir, "index.html"))
   ? candidateUiDir
   : path.join(PUBLIC_DIR, DEFAULT_UI_VERSION);
+
+// Pre-render the active UI HTML once at boot with `.env` branding so first paint never flickers
+const rawIndexTemplate = fs.readFileSync(path.join(activeUiDir, "index.html"), "utf8");
+const renderedIndexHtml = renderUiHtml(rawIndexTemplate, getPublicUiConfig());
 
 const app = express();
 app.disable("x-powered-by");
@@ -83,7 +89,11 @@ app.use("/qr-code", createLegacyQrRouter());
 app.use("/code", createLegacyCodeRouter());
 
 // Versioned Single-Page Web UI (`/`, `/pair`, and `/qr` auto-open the matching mode)
-const serveSpa = (_req, res) => res.sendFile(path.join(activeUiDir, "index.html"));
+const serveSpa = (_req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  res.status(200).send(renderedIndexHtml);
+};
 app.get("/", serveSpa);
 app.get("/pair", serveSpa);
 app.get("/qr", serveSpa);

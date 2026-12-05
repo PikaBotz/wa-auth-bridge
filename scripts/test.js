@@ -13,6 +13,7 @@ import {
   maskSessionIdForLog,
   sanitizePhoneNumber,
 } from "../lib/id.js";
+import { escapeHtml, renderUiHtml } from "../lib/html.js";
 import { createRateLimiter, isSseRequest, sendSseError } from "../lib/middleware.js";
 import { buildPostPairMessages, normalizeDeviceJid } from "../lib/pairing-engine.js";
 import { reconcileCounterSingletons, savePairedSession } from "../db/sessionModel.js";
@@ -258,6 +259,26 @@ await test("v1.0.2 log masking, SSE error helper & v1 UI invariants (odometer, s
   assert.ok(html.includes("qr-error-box") && html.includes("qrReloadBtn"), "QR error state & reload button must exist");
   assert.ok(html.includes("flex-wrap: nowrap"), "QR meta line must not wrap");
   assert.ok(!html.includes("footer-repo-link"), "Footer must not render Repository link");
+  assert.ok(!html.includes("digitBadge") && !html.includes("digitCountOdo"), "Phone digit counter must be removed");
+  assert.ok(html.includes("renderAnimatedPhoneDigits(") && html.includes("phoneDigitOut"), "Phone input roll & fade-out animations must exist");
+  assert.ok(html.includes("selectedDialOdo") && html.includes("flagRollIn"), "Country code roll & fade animations must exist");
+  assert.ok(html.includes("mountCountdownText(") && html.includes("qrRetryTimer"), "Animated rate-limit countdown & auto-refresh QR must exist");
+
+  // Server-side HTML hydration prevents first-paint flicker and escapes HTML safely
+  const rendered = renderUiHtml(html, {
+    brandName: "My Bot <Pro>",
+    brandBadge: "My Tab Title",
+    brandTagline: "Custom tagline & info",
+    footerText: "Custom Footer",
+    pairTimeoutMs: 90000,
+  });
+  assert.ok(rendered.includes("<title>My Tab Title</title>"));
+  assert.ok(rendered.includes('<h1 id="brand-name">My Bot &lt;Pro&gt;</h1>'));
+  assert.ok(rendered.includes('<p class="brand-desc" id="brand-tagline">Custom tagline &amp; info</p>'));
+  assert.ok(rendered.includes('<span id="footer-text">Custom Footer</span>'));
+  assert.ok(rendered.includes("window.__WA_BRIDGE_CONFIG__="));
+  assert.ok(!rendered.includes("My Bot <Pro>"), "Raw unescaped HTML must never appear in rendered output");
+  assert.equal(escapeHtml(`<script>"&'</script>`), "&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;");
 });
 
 console.log(`\nALL ${passed} wa-auth-bridge unit tests passed.`);

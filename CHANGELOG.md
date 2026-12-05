@@ -10,12 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.2] - 2026-12-06
 
 ### Added
-- **Odometer Rolling Digit Animations (`public/v1/index.html`):** Added a zero-dependency GPU-accelerated vertical digit-reel controller (`createOdometer`) for `Total Connected`, `Active Sessions`, QR countdown timers (`Refreshing QR in XXs` & `Session M:SS left`), and the phone digit counter (`0/7+`).
+- **Odometer Rolling Digit & Input Animations (`public/v1/index.html`):** Added a zero-dependency GPU-accelerated vertical digit-reel controller (`createOdometer`) for `Total Connected`, `Active Sessions`, QR countdown timers (`Refreshing QR in XXs` & `Session M:SS left`), the selected country dial code (`+91` → `+1` with flag roll/fade), and live rate-limit wait countdowns; added smooth rolling fade-in/fade-out animations when typing or deleting digits in the phone number input, and removed the inline digit counter badge while keeping the 7-digit safety gate.
+- **Live Rate-Limit Countdown & Auto-QR Refresh (`public/v1/index.html`):** Animates the `retryAfterSec` countdown numbers in-place inside both the rate-limit error card and status line without changing layout/wording, and automatically refreshes the QR stream the moment the timer reaches `0s`.
 - **Traceable Terminal Lifecycle Logging (`lib/logger.js`, `lib/id.js`, `lib/pairing-engine.js`, `routes/session.js`, `lib/middleware.js`, `config.js`):** Added aligned `[PAIR]`, `[QR]`, `[SESSION]`, and `[RATE]` logs showing short job IDs (`#a4f9`), masked phone numbers (`LOG_MASK_SENSITIVE=true` by default, set `false` for full numbers), QR rotations, `515` handshakes, successful links, expirations, session fetches, and rate-limit events — without logging noisy `/health` or status polls.
 - **QR Error Recovery Panel & SSE Error Propagation (`routes/pair.js`, `lib/middleware.js`, `lib/pairing-engine.js`, `public/v1/index.html`):** When a QR stream fails to load, hits rate limits (`429`), encounters a busy server/offline DB (`503`), times out (22s server / 24s client watchdog), or loses connection, the server sends structured SSE `error` events and the UI displays an explicit error state with the exact reason plus **Refresh QR** and **Reload Page** actions.
 
 ### Fixed
 - **Single-Line QR Timers (`public/v1/index.html`):** Expanded `.qr-progress-wrap` to full container width and locked `.qr-meta` to `white-space: nowrap; flex-wrap: nowrap` so `Refreshing QR in XXs • Session M:SS left` stays cleanly on one line across all mobile, tablet, and desktop screens.
+- **Zero First-Paint Branding & Footer Flicker (`lib/html.js`, `index.js`, `public/v1/index.html`):** Server-side renders `<title>`, `#brand-name`, `#brand-tagline`, `#footer-text`, and `window.__WA_BRIDGE_CONFIG__` on boot (`Cache-Control: no-cache`) so custom `.env` branding appears immediately on the very first byte with zero fallback flash on fresh restarts or reloads.
 - **Clean Footer (`public/v1/index.html`):** Removed the trailing `• Repository` link from the footer so only `FOOTER_TEXT` renders cleanly at the bottom.
 
 ---
