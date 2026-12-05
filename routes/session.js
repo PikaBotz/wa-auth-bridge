@@ -6,7 +6,7 @@ import {
   getPublicUiConfig,
 } from "../config.js";
 import { fetchSessionByRawId, getSessionStats, isDbConnected } from "../db/sessionModel.js";
-import { parsePublicSessionId } from "../lib/id.js";
+import { maskSessionIdForLog, parsePublicSessionId } from "../lib/id.js";
 import { createRateLimiter } from "../lib/middleware.js";
 import { log } from "../lib/logger.js";
 
@@ -40,6 +40,7 @@ export function createSessionRouter() {
 
     const parsed = parsePublicSessionId(publicId);
     if (!parsed.valid || !parsed.rawId) {
+      log.warn(`Rejected malformed/unauthorized session fetch (${maskSessionIdForLog(publicId)}) — 401`, "SESSION");
       return res.status(401).json(
         withCreator({
           status: false,
@@ -60,6 +61,7 @@ export function createSessionRouter() {
     try {
       const doc = await fetchSessionByRawId(parsed.rawId);
       if (!doc || !doc.creds) {
+        log.info(`Session lookup miss (${maskSessionIdForLog(publicId)}) — 404 Not Found / Expired`, "SESSION");
         return res.status(404).json(
           withCreator({
             status: false,
@@ -75,6 +77,7 @@ export function createSessionRouter() {
         } catch {}
       }
 
+      log.info(`Session fetched (${maskSessionIdForLog(publicId)}) — 200 OK (TTL refreshed)`, "SESSION");
       return res.status(200).json(
         withCreator({
           status: true,

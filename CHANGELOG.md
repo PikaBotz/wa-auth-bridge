@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.2] - 2026-12-06
+
+### Added
+- **Odometer Rolling Digit Animations (`public/v1/index.html`):** Added a zero-dependency GPU-accelerated vertical digit-reel controller (`createOdometer`) for `Total Connected`, `Active Sessions`, QR countdown timers (`Refreshing QR in XXs` & `Session M:SS left`), and the phone digit counter (`0/7+`).
+- **Traceable Terminal Lifecycle Logging (`lib/logger.js`, `lib/id.js`, `lib/pairing-engine.js`, `routes/session.js`, `lib/middleware.js`, `config.js`):** Added aligned `[PAIR]`, `[QR]`, `[SESSION]`, and `[RATE]` logs showing short job IDs (`#a4f9`), masked phone numbers (`LOG_MASK_SENSITIVE=true` by default, set `false` for full numbers), QR rotations, `515` handshakes, successful links, expirations, session fetches, and rate-limit events — without logging noisy `/health` or status polls.
+- **QR Error Recovery Panel & SSE Error Propagation (`routes/pair.js`, `lib/middleware.js`, `lib/pairing-engine.js`, `public/v1/index.html`):** When a QR stream fails to load, hits rate limits (`429`), encounters a busy server/offline DB (`503`), times out (22s server / 24s client watchdog), or loses connection, the server sends structured SSE `error` events and the UI displays an explicit error state with the exact reason plus **Refresh QR** and **Reload Page** actions.
+
+### Fixed
+- **Single-Line QR Timers (`public/v1/index.html`):** Expanded `.qr-progress-wrap` to full container width and locked `.qr-meta` to `white-space: nowrap; flex-wrap: nowrap` so `Refreshing QR in XXs • Session M:SS left` stays cleanly on one line across all mobile, tablet, and desktop screens.
+- **Clean Footer (`public/v1/index.html`):** Removed the trailing `• Repository` link from the footer so only `FOOTER_TEXT` renders cleanly at the bottom.
+
+---
+
 ## [1.0.1] - 2026-12-06
 
 ### Added

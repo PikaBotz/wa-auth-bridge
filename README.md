@@ -44,7 +44,6 @@ Open **`http://localhost:8000`** in your browser:
 | `BRAND_BADGE` | No | `WhatsApp Session Server` | Browser tab title (`<title>`) shown on tabs and minimized windows |
 | `BRAND_TAGLINE` | No | *(generic description)* | Subtitle shown on the dashboard |
 | `FOOTER_TEXT` | No | `Powered by wa-auth-bridge` | Footer text across all pages |
-| `REPO_URL` | No | *(hidden)* | Optional link for the dashboard's Repository button |
 | `API_CREATOR` | No | *(omitted)* | Optional `creator` string included in `/getsession` JSON |
 | `SESSION_NAME` | No | `_WA_AUTH_` | Tag embedded at a random offset inside newly generated Session IDs |
 | `ALLOWED_SESSION_NAMES` | No | `_WA_AUTH_` | Comma-separated session tags accepted by `/getsession` (useful when migrating old prefixes) |
@@ -56,6 +55,7 @@ Open **`http://localhost:8000`** in your browser:
 | `RATE_LIMIT_WINDOW_MS` | No | `600000` | Rate-limit window in ms (default 10 minutes) |
 | `RATE_LIMIT_MAX_PAIR` | No | `8` | Max pairing requests per IP per window |
 | `RATE_LIMIT_MAX_FETCH` | No | `60` | Max `/getsession` calls per IP per window |
+| `LOG_MASK_SENSITIVE` | No | `true` | Masks phone numbers in terminal logs (`+91******3210`); set `false` to show full numbers |
 | `BROWSER_NAME` | No | `Chrome` | Browser label reported to WhatsApp Linked Devices (`Browsers.ubuntu(BROWSER_NAME)`) |
 
 ---

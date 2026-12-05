@@ -15,7 +15,6 @@
       --bg: #0A0A0B;
       --surface: #111417;
       --surface-2: #161B1F;
-      --surface-hover: #1B2227;
       --border: rgba(90, 170, 149, 0.16);
       --border-strong: rgba(90, 170, 149, 0.38);
       --teal: #087F8C;
@@ -24,6 +23,8 @@
       --muted: #8B979D;
       --muted-dim: #5D696F;
       --err: #F06A6A;
+      --err-bg: rgba(240, 106, 106, 0.08);
+      --err-border: rgba(240, 106, 106, 0.32);
       --radius-lg: 14px;
       --radius-md: 11px;
       --radius-pill: 999px;
@@ -123,6 +124,54 @@
       font-weight: 400;
     }
 
+    /* ================================================================
+       ODOMETER ROLLING DIGIT ENGINE
+       ================================================================ */
+    .odo {
+      display: inline-flex;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      vertical-align: middle;
+    }
+
+    .odo-slot {
+      display: inline-block;
+      height: 1.2em;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .odo-reel {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .odo.odo-fast .odo-reel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .odo.odo-slow .odo-reel {
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .odo-digit {
+      height: 1.2em;
+      line-height: 1.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .odo-static {
+      display: inline-flex;
+      align-items: center;
+      height: 1.2em;
+      line-height: 1.2em;
+    }
+
     /* Inline Stats Row */
     .stats-bar {
       display: flex;
@@ -131,12 +180,13 @@
       gap: clamp(14px, 4vw, 22px);
       margin-bottom: clamp(14px, 2.2dvh, 20px);
       min-height: 24px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
 
     .stat-item {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       gap: 6px;
     }
 
@@ -145,8 +195,10 @@
       font-size: clamp(0.88rem, 2.5vw, 0.96rem);
       font-weight: 600;
       color: var(--text);
-      min-width: 34px;
-      text-align: right;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 20px;
     }
 
     .stat-label {
@@ -158,6 +210,7 @@
       width: 1px;
       height: 14px;
       background: rgba(90, 170, 149, 0.22);
+      flex-shrink: 0;
     }
 
     /* Segmented Mode Switcher */
@@ -308,6 +361,7 @@
     .digit-badge {
       display: inline-flex;
       align-items: center;
+      gap: 1px;
       padding-right: 12px;
       font-family: var(--font-mono);
       font-size: 0.72rem;
@@ -406,18 +460,13 @@
 
     .country-option:hover,
     .country-option.highlighted { background: rgba(8, 127, 140, 0.2); }
-
-    .country-option.selected {
-      background: rgba(90, 170, 149, 0.15);
-      color: #FFFFFF;
-    }
-
+    .country-option.selected { background: rgba(90, 170, 149, 0.15); color: #FFFFFF; }
     .country-option .opt-flag { font-size: 1.05rem; width: 22px; text-align: center; flex-shrink: 0; }
     .country-option .opt-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .country-option .opt-dial { font-family: var(--font-mono); font-size: 0.8rem; color: var(--mint); font-weight: 600; flex-shrink: 0; }
     .country-empty { padding: 20px 12px; text-align: center; font-size: 0.82rem; color: var(--muted); }
 
-    /* Primary Action Button */
+    /* Buttons */
     .btn-primary {
       width: 100%;
       height: 46px;
@@ -583,7 +632,7 @@
       font-size: 0.78rem;
       color: var(--muted);
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .status-line.err { color: var(--err); }
@@ -616,8 +665,8 @@
 
     .qr-frame {
       position: relative;
-      width: clamp(164px, 25dvh, 212px);
-      height: clamp(164px, 25dvh, 212px);
+      width: clamp(168px, 25dvh, 212px);
+      height: clamp(168px, 25dvh, 212px);
       padding: 11px;
       border-radius: 18px;
       background: #FFFFFF;
@@ -625,12 +674,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease, background 0.2s ease;
     }
 
     .qr-frame.loading {
       background: var(--surface);
       box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .qr-frame.errored {
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--err-border), 0 12px 32px rgba(0, 0, 0, 0.55);
+      padding: 16px;
     }
 
     .qr-frame img {
@@ -641,16 +696,56 @@
       border-radius: 8px;
     }
 
+    .qr-error-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .qr-error-box.visible { display: flex; }
+
+    .qr-error-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .qr-error-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .qr-error-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    /* Full-width container so .qr-meta NEVER wraps onto 2 lines */
     .qr-progress-wrap {
-      width: clamp(164px, 25dvh, 212px);
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       align-items: center;
     }
 
     .qr-progress-track {
-      width: 100%;
+      width: clamp(168px, 25dvh, 212px);
       height: 4px;
       border-radius: 99px;
       background: rgba(90, 170, 149, 0.14);
@@ -667,14 +762,16 @@
     }
 
     .qr-meta {
-      font-size: 0.76rem;
+      width: 100%;
+      min-height: 19px;
+      font-size: clamp(0.67rem, 3.1vw, 0.77rem);
       color: var(--muted);
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
       white-space: nowrap;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     /* Highlighted 20s countdown ONLY */
@@ -683,10 +780,24 @@
       font-weight: 700;
       color: var(--mint);
       opacity: 1;
-      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
     }
 
-    .qr-meta-dim { color: var(--muted); opacity: 0.72; }
+    .qr-meta-dim {
+      color: var(--muted);
+      opacity: 0.72;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qr-session-clock {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
 
     .qr-actions {
       display: flex;
@@ -770,26 +881,18 @@
     }
     .skel-qr { width: 100%; height: 100%; border-radius: 10px; }
 
-    /* Footer — No Dividing Line */
+    /* Footer — Clean Text Only (No Dividing Line, No Repository Link) */
     .app-footer {
       width: 100%;
       padding-top: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       font-size: 0.74rem;
       color: var(--muted-dim);
       flex-shrink: 0;
-      flex-wrap: wrap;
+      text-align: center;
     }
-
-    .app-footer a {
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .app-footer a:hover { color: var(--mint); }
 
     /* Spinner */
     .spinner {
@@ -802,7 +905,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Adaptive Breakpoints for Compact Phones, Short Viewports & Large Displays */
+    /* Adaptive Breakpoints */
     @media (max-width: 365px) {
       .country-trigger { padding: 0 8px 0 10px; font-size: 0.82rem; }
       .phone-input { padding: 0 10px; font-size: 0.88rem; }
@@ -816,7 +919,7 @@
       .stats-bar { margin-bottom: 10px; }
       .mode-switch { margin-bottom: 12px; }
       .qr-frame { width: 154px; height: 154px; padding: 9px; }
-      .qr-progress-wrap { width: 154px; }
+      .qr-progress-track { width: 154px; }
     }
 
     @media (min-width: 768px) {
@@ -844,7 +947,7 @@
         </p>
       </header>
 
-      <!-- Live Stats with Shimmer Skeletons -->
+      <!-- Live Stats with Shimmer Skeletons -> Odometer Rolling Counters -->
       <div class="stats-bar" aria-live="polite">
         <div class="stat-item">
           <span class="stat-num" id="stat-total"><span class="skel skel-stat"></span></span>
@@ -897,7 +1000,9 @@
                 maxlength="15"
                 aria-label="WhatsApp phone number without country code"
               />
-              <span class="digit-badge" id="digitBadge" title="Minimum 7 digits required">0/7+</span>
+              <span class="digit-badge" id="digitBadge" title="Minimum 7 digits required">
+                <span id="digitCountOdo"></span><span id="digitSuffix">/7+</span>
+              </span>
             </div>
 
             <!-- Custom Searchable Country Dropdown -->
@@ -973,14 +1078,27 @@
           <div class="qr-frame loading" id="qrFrame">
             <div class="skel skel-qr" id="qrSkel"></div>
             <img id="qrImg" alt="WhatsApp QR Code" style="display:none;" />
+            <div class="qr-error-box" id="qrErrorBox" role="alert">
+              <div class="qr-error-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div class="qr-error-title" id="qrErrorTitle">QR Unavailable</div>
+              <div class="qr-error-hint" id="qrErrorHint">Tap Refresh QR or reload the page.</div>
+            </div>
           </div>
 
           <div class="qr-progress-wrap">
             <div class="qr-progress-track">
               <div class="qr-progress-fill" id="qrProgressFill"></div>
             </div>
+            <!-- Single-Line Timers with Odometer Rolling Reels -->
             <div class="qr-meta" id="qrMeta">
-              <span class="skel" style="width:180px;height:13px;"></span>
+              <span class="skel" id="qrMetaSkel" style="width:210px;height:13px;"></span>
+              <span id="qrMetaContent" style="display:none; align-items:center; gap:5px; white-space:nowrap;">
+                <span class="qr-meta-dim">Refreshing QR in</span>
+                <span class="qr-timer-highlight" id="qrCycleOdo"></span>
+                <span class="qr-meta-dim">• Session <span class="qr-session-clock" id="qrSessionOdo"></span> left</span>
+              </span>
             </div>
           </div>
 
@@ -993,6 +1111,10 @@
             <button type="button" class="btn-ghost" id="qrRefreshBtn">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               Refresh QR
+            </button>
+            <button type="button" class="btn-ghost" id="qrReloadBtn" style="display:none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reload Page
             </button>
           </div>
         </div>
@@ -1011,17 +1133,139 @@
       </section>
     </main>
 
-    <!-- Footer (Zero Dividing Line) -->
+    <!-- Footer (Clean Text Only — No Dividing Line, No Repository Link) -->
     <footer class="app-footer">
       <span id="footer-text">Powered by wa-auth-bridge</span>
-      <span id="footer-repo-sep" style="display:none;" aria-hidden="true">•</span>
-      <a id="footer-repo-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Repository</a>
     </footer>
   </div>
 
   <script>
     /* =================================================================
-       1. COMPLETE 242-COUNTRY DIAL CODE REGISTRY
+       1. ODOMETER ROLLING DIGIT CONTROLLER (GPU-Accelerated Vertical Reels)
+       ================================================================= */
+    function createOdometer(containerEl, { speed = "normal", initial = null } = {}) {
+      const root = document.createElement("span");
+      root.className = "odo" + (speed === "fast" ? " odo-fast" : speed === "slow" ? " odo-slow" : "");
+      let currentStr = "";
+      let slots = []; // { type: 'digit' | 'static', el, reel?, char }
+
+      function makeDigitSlot(startDigit = 0) {
+        const slot = document.createElement("span");
+        slot.className = "odo-slot";
+        const reel = document.createElement("span");
+        reel.className = "odo-reel";
+        for (let d = 0; d <= 9; d++) {
+          const cell = document.createElement("span");
+          cell.className = "odo-digit";
+          cell.textContent = String(d);
+          reel.appendChild(cell);
+        }
+        reel.style.transform = `translateY(-${startDigit * 1.2}em)`;
+        slot.appendChild(reel);
+        return { type: "digit", el: slot, reel, digit: startDigit };
+      }
+
+      function makeStaticSlot(ch) {
+        const sp = document.createElement("span");
+        sp.className = "odo-static";
+        sp.textContent = ch;
+        return { type: "static", el: sp, char: ch };
+      }
+
+      function rebuildStructure(str, animateFromZero = false) {
+        root.innerHTML = "";
+        slots = [];
+        const targetDigits = [];
+        for (const ch of str) {
+          if (ch >= "0" && ch <= "9") {
+            const d = Number(ch);
+            const startD = animateFromZero ? 0 : d;
+            const s = makeDigitSlot(startD);
+            slots.push(s);
+            root.appendChild(s.el);
+            targetDigits.push({ slot: s, digit: d });
+          } else {
+            const s = makeStaticSlot(ch);
+            slots.push(s);
+            root.appendChild(s.el);
+          }
+        }
+        if (animateFromZero) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              targetDigits.forEach(({ slot, digit }) => {
+                slot.digit = digit;
+                slot.reel.style.transform = `translateY(-${digit * 1.2}em)`;
+              });
+            });
+          });
+        }
+      }
+
+      function sameShape(a, b) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+          const ad = a[i] >= "0" && a[i] <= "9";
+          const bd = b[i] >= "0" && b[i] <= "9";
+          if (ad !== bd) return false;
+          if (!ad && a[i] !== b[i]) return false;
+        }
+        return true;
+      }
+
+      function set(nextValue, { animateOnMount = false } = {}) {
+        const nextStr = String(nextValue);
+        if (nextStr === currentStr && root.parentNode === containerEl) return;
+
+        if (root.parentNode !== containerEl) {
+          containerEl.innerHTML = "";
+          containerEl.appendChild(root);
+          currentStr = nextStr;
+          rebuildStructure(nextStr, animateOnMount);
+          return;
+        }
+
+        if (sameShape(currentStr, nextStr)) {
+          for (let i = 0; i < nextStr.length; i++) {
+            const ch = nextStr[i];
+            if (slots[i].type === "digit") {
+              const d = Number(ch);
+              if (slots[i].digit !== d) {
+                slots[i].digit = d;
+                slots[i].reel.style.transform = `translateY(-${d * 1.2}em)`;
+              }
+            }
+          }
+          currentStr = nextStr;
+        } else {
+          // Preserve digit roll cleanly when digit count changes (e.g. 10s -> 9s)
+          const oldDigits = currentStr.replace(/\D/g, "");
+          currentStr = nextStr;
+          rebuildStructure(nextStr, false);
+          if (oldDigits.length > 0) {
+            const newDigitSlots = slots.filter((s) => s.type === "digit");
+            const offset = newDigitSlots.length - oldDigits.length;
+            newDigitSlots.forEach((slot, idx) => {
+              const target = slot.digit;
+              const prevChar = oldDigits[idx - offset];
+              const startD = prevChar !== undefined ? Number(prevChar) : 0;
+              slot.reel.style.transition = "none";
+              slot.reel.style.transform = `translateY(-${startD * 1.2}em)`;
+              requestAnimationFrame(() => {
+                slot.reel.style.transition = "";
+                slot.reel.style.transform = `translateY(-${target * 1.2}em)`;
+              });
+            });
+          }
+        }
+      }
+
+      if (initial !== null) set(initial);
+      return { set };
+    }
+
+    /* =================================================================
+       2. COMPLETE 242-COUNTRY DIAL CODE REGISTRY
        ================================================================= */
     const COUNTRIES_RAW = [
       ["Afghanistan","AF","93"],["Albania","AL","355"],["Algeria","DZ","213"],["American Samoa","AS","1684"],
@@ -1101,7 +1345,8 @@
 
     const MIN_LOCAL_DIGITS = 7;
     const MAX_E164_DIGITS = 15;
-    const QR_ROTATE_MS = 20_000; // Synced to WhatsApp's ~20s QR rotation cycle
+    const QR_ROTATE_MS = 20_000;
+    const QR_CLIENT_LOAD_TIMEOUT_MS = 24_000;
 
     let selectedCountry = COUNTRIES.find((c) => c.iso === "IN") || COUNTRIES[0];
     let filteredCountries = [...COUNTRIES];
@@ -1113,14 +1358,21 @@
 
     let qrEventSource = null;
     let qrAnimFrame = null;
+    let qrLoadWatchdog = null;
     let qrCycleStart = 0;
     let qrSessionExpiry = 0;
     let qrHasImage = false;
+    let qrServerErrorReceived = false;
     let configuredTimeoutMs = 90_000;
 
     /* =================================================================
-       2. DOM REFERENCES
+       3. DOM REFERENCES & ODOMETER INSTANCES
        ================================================================= */
+    const statTotalEl = document.getElementById("stat-total");
+    const statLiveEl = document.getElementById("stat-live");
+    const statTotalOdo = createOdometer(statTotalEl, { speed: "slow" });
+    const statLiveOdo = createOdometer(statLiveEl, { speed: "slow" });
+
     const modeSwitch = document.getElementById("modeSwitch");
     const tabPair = document.getElementById("tabPair");
     const tabQr = document.getElementById("tabQr");
@@ -1140,6 +1392,8 @@
     const pairForm = document.getElementById("pairForm");
     const phoneInput = document.getElementById("phoneInput");
     const digitBadge = document.getElementById("digitBadge");
+    const digitCountOdo = createOdometer(document.getElementById("digitCountOdo"), { speed: "fast", initial: "0" });
+    const digitSuffix = document.getElementById("digitSuffix");
     const generateBtn = document.getElementById("generateBtn");
     const pairErrorLine = document.getElementById("pairErrorLine");
     const pairOutput = document.getElementById("pairOutput");
@@ -1152,67 +1406,65 @@
     const qrFrame = document.getElementById("qrFrame");
     const qrSkel = document.getElementById("qrSkel");
     const qrImg = document.getElementById("qrImg");
+    const qrErrorBox = document.getElementById("qrErrorBox");
+    const qrErrorTitle = document.getElementById("qrErrorTitle");
+    const qrErrorHint = document.getElementById("qrErrorHint");
     const qrProgressFill = document.getElementById("qrProgressFill");
-    const qrMeta = document.getElementById("qrMeta");
+    const qrMetaSkel = document.getElementById("qrMetaSkel");
+    const qrMetaContent = document.getElementById("qrMetaContent");
+    const qrCycleOdo = createOdometer(document.getElementById("qrCycleOdo"), { speed: "fast" });
+    const qrSessionOdo = createOdometer(document.getElementById("qrSessionOdo"), { speed: "fast" });
     const qrStatusLine = document.getElementById("qrStatusLine");
     const qrPulse = document.getElementById("qrPulse");
     const qrStatusText = document.getElementById("qrStatusText");
     const qrRefreshBtn = document.getElementById("qrRefreshBtn");
+    const qrReloadBtn = document.getElementById("qrReloadBtn");
 
     const finalSessionId = document.getElementById("finalSessionId");
     const copySessionBtn = document.getElementById("copySessionBtn");
     const linkAnotherBtn = document.getElementById("linkAnotherBtn");
 
     /* =================================================================
-       3. HYDRATE WHITE-LABEL CONFIG (BRAND_BADGE -> document.title) & STATS
+       4. HYDRATE WHITE-LABEL CONFIG (BRAND_BADGE -> document.title) & STATS
        ================================================================= */
-    async function hydrateConfigAndStats() {
+    function hydrateConfigAndStats() {
       fetch("/api/config")
         .then((r) => r.json())
         .then((c) => {
           if (!c || !c.status) return;
-          // Use BRAND_BADGE as browser tab title (<title>), falling back to BRAND_NAME
-          const tabTitle = c.brandBadge || c.brandName || "WA Auth Bridge";
-          document.title = tabTitle;
+          document.title = c.brandBadge || c.brandName || "WA Auth Bridge";
           if (c.brandName) document.getElementById("brand-name").textContent = c.brandName;
           if (c.brandTagline) document.getElementById("brand-tagline").textContent = c.brandTagline;
           if (c.footerText) document.getElementById("footer-text").textContent = c.footerText;
           if (Number.isFinite(c.pairTimeoutMs) && c.pairTimeoutMs >= 30_000) {
             configuredTimeoutMs = c.pairTimeoutMs;
           }
-          if (c.repoUrl) {
-            const sep = document.getElementById("footer-repo-sep");
-            const link = document.getElementById("footer-repo-link");
-            link.href = c.repoUrl;
-            sep.style.display = "inline";
-            link.style.display = "inline";
-          }
         })
         .catch(() => {});
 
-      refreshStats();
+      refreshStats(true);
     }
 
-    function refreshStats() {
+    function refreshStats(animateInitial = false) {
       fetch("/api/stats")
         .then((r) => r.json())
         .then((d) => {
           if (d && d.status) {
-            document.getElementById("stat-total").textContent = Number(d.totalPaired || 0).toLocaleString();
-            document.getElementById("stat-live").textContent = Number(d.liveSessions || 0).toLocaleString();
+            statTotalOdo.set(Number(d.totalPaired || 0).toLocaleString("en-US"), { animateOnMount: animateInitial });
+            statLiveOdo.set(Number(d.liveSessions || 0).toLocaleString("en-US"), { animateOnMount: animateInitial });
           } else {
-            document.getElementById("stat-total").textContent = "—";
-            document.getElementById("stat-live").textContent = "—";
+            statTotalEl.textContent = "—";
+            statLiveEl.textContent = "—";
           }
         })
         .catch(() => {
-          document.getElementById("stat-total").textContent = "—";
-          document.getElementById("stat-live").textContent = "—";
+          statTotalEl.textContent = "—";
+          statLiveEl.textContent = "—";
         });
     }
 
     /* =================================================================
-       4. CUSTOM SEARCHABLE COUNTRY DROPDOWN
+       5. CUSTOM SEARCHABLE COUNTRY DROPDOWN
        ================================================================= */
     function renderCountryList() {
       countryList.innerHTML = "";
@@ -1325,7 +1577,7 @@
     });
 
     /* =================================================================
-       5. PHONE VALIDATION (STRICT 7+ LOCAL DIGITS GATE)
+       6. PHONE VALIDATION (STRICT 7+ LOCAL DIGITS GATE + ODOMETER BADGE)
        ================================================================= */
     function getNormalizedLocalDigits() {
       const maxLocal = Math.max(MIN_LOCAL_DIGITS, MAX_E164_DIGITS - selectedCountry.dial.length);
@@ -1340,7 +1592,8 @@
       const totalLen = selectedCountry.dial.length + local.length;
       const isSafe = local.length >= MIN_LOCAL_DIGITS && totalLen <= MAX_E164_DIGITS;
 
-      digitBadge.textContent = isSafe ? `${local.length} ✓` : `${local.length}/7+`;
+      digitCountOdo.set(String(local.length));
+      digitSuffix.textContent = isSafe ? " ✓" : "/7+";
       digitBadge.classList.toggle("ready", isSafe);
 
       if (!pairBusy) {
@@ -1365,7 +1618,7 @@
     });
 
     /* =================================================================
-       6. MODE SWITCHING (WITH GENTLE UPWARD MOTION + URL SYNC)
+       7. MODE SWITCHING (GENTLE UPWARD MOTION + URL SYNC)
        ================================================================= */
     function setActiveView(targetView) {
       [viewPair, viewQr, viewSuccess].forEach((v) => v.classList.remove("active"));
@@ -1400,7 +1653,7 @@
     tabQr.addEventListener("click", () => switchMode("qr"));
 
     /* =================================================================
-       7. PAIR CODE FLOW (ALIGNED SHIMMER SKELETON -> 4+4 TILES -> POLLING)
+       8. PAIR CODE FLOW (1:1 SKELETON -> 4+4 TILES -> LIVE POLLING)
        ================================================================= */
     function stopPairPoll() {
       if (pairPollTimer) { clearInterval(pairPollTimer); pairPollTimer = null; }
@@ -1490,7 +1743,7 @@
       } catch (err) {
         pairBusy = false;
         pairOutput.classList.remove("visible");
-        pairErrorLine.textContent = err.message || "Unable to reach pairing server.";
+        pairErrorLine.textContent = err.message || "Unable to reach pairing server. Please try again or reload the page.";
         pairErrorLine.style.display = "flex";
         generateBtn.textContent = "Generate Pair Code";
         validatePhoneInput();
@@ -1513,7 +1766,7 @@
     codeTiles.addEventListener("click", copyPairCode);
 
     /* =================================================================
-       8. QR SCANNER — SYNCED 20s PROGRESS BAR + HIGHLIGHTED 20s TIMER
+       9. QR SCANNER — SINGLE-LINE ODOMETER TIMERS + CLEAR ERROR RECOVERY
        ================================================================= */
     function formatClock(sec) {
       const s = Math.max(0, Math.ceil(sec));
@@ -1525,31 +1778,69 @@
     function stopQrStream() {
       if (qrEventSource) { qrEventSource.close(); qrEventSource = null; }
       if (qrAnimFrame) { cancelAnimationFrame(qrAnimFrame); qrAnimFrame = null; }
+      if (qrLoadWatchdog) { clearTimeout(qrLoadWatchdog); qrLoadWatchdog = null; }
     }
 
     function setQrLoadingState(statusMsg) {
       qrHasImage = false;
-      qrFrame.classList.add("loading");
+      qrServerErrorReceived = false;
+      qrFrame.className = "qr-frame loading";
       qrSkel.style.display = "block";
       qrImg.style.display = "none";
+      qrErrorBox.classList.remove("visible");
+      qrReloadBtn.style.display = "none";
       qrProgressFill.style.transform = "scaleX(1)";
-      qrMeta.innerHTML = '<span class="skel" style="width:180px;height:13px;"></span>';
+      qrMetaSkel.style.display = "inline-block";
+      qrMetaContent.style.display = "none";
       qrStatusLine.className = "status-line";
       qrPulse.style.display = "inline-block";
       qrStatusText.textContent = statusMsg || "Generating live QR code…";
     }
 
+    function showQrErrorState({ title = "QR Unavailable", reason = "", hint = "Try again shortly, tap Refresh QR, or reload the page." } = {}) {
+      stopQrStream();
+      qrHasImage = false;
+      qrFrame.className = "qr-frame errored";
+      qrSkel.style.display = "none";
+      qrImg.style.display = "none";
+      qrErrorTitle.textContent = title;
+      qrErrorHint.textContent = hint;
+      qrErrorBox.classList.add("visible");
+      qrProgressFill.style.transform = "scaleX(0)";
+      qrMetaSkel.style.display = "none";
+      qrMetaContent.style.display = "none";
+      qrStatusLine.className = "status-line err";
+      qrPulse.style.display = "none";
+      qrStatusText.textContent = reason || "Could not load QR code. Please refresh QR or reload the page.";
+      qrReloadBtn.style.display = "inline-flex";
+    }
+
     function showQrImage(dataUrl) {
+      if (qrLoadWatchdog) { clearTimeout(qrLoadWatchdog); qrLoadWatchdog = null; }
       qrHasImage = true;
       qrImg.src = dataUrl;
       qrImg.style.display = "block";
       qrSkel.style.display = "none";
-      qrFrame.classList.remove("loading");
+      qrErrorBox.classList.remove("visible");
+      qrReloadBtn.style.display = "none";
+      qrFrame.className = "qr-frame";
       qrCycleStart = performance.now();
+      qrMetaSkel.style.display = "none";
+      qrMetaContent.style.display = "inline-flex";
       qrStatusLine.className = "status-line";
       qrPulse.style.display = "inline-block";
       qrStatusText.textContent = "Scan with WhatsApp → Linked Devices";
     }
+
+    qrImg.addEventListener("error", () => {
+      if (currentMode === "qr") {
+        showQrErrorState({
+          title: "QR Render Failed",
+          reason: "The QR image could not be displayed properly. Tap Refresh QR or reload the page.",
+          hint: "Tap Refresh QR below to fetch a new code."
+        });
+      }
+    });
 
     function runQrProgressLoop() {
       const tick = (now) => {
@@ -1561,10 +1852,8 @@
           qrProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
           const qrLeftSec = Math.max(0, Math.ceil((effectiveCycle - cycleElapsed) / 1000));
-          qrMeta.innerHTML =
-            `<span class="qr-meta-dim">Refreshing QR in</span> ` +
-            `<span class="qr-timer-highlight">${qrLeftSec}s</span> ` +
-            `<span class="qr-meta-dim">• Session ${formatClock(sessionLeftMs / 1000)} left</span>`;
+          qrCycleOdo.set(`${qrLeftSec}s`);
+          qrSessionOdo.set(formatClock(sessionLeftMs / 1000));
         }
 
         if (sessionLeftMs > 0) {
@@ -1577,11 +1866,43 @@
       qrAnimFrame = requestAnimationFrame(tick);
     }
 
+    function classifyQrErrorTitle(reasonCode) {
+      switch (reasonCode) {
+        case "rate_limited": return "Too Many Requests";
+        case "server_busy": return "Server Busy";
+        case "db_unavailable": return "Database Offline";
+        case "qr_timeout": return "QR Timed Out";
+        case "expired": return "QR Expired";
+        default: return "Connection Lost";
+      }
+    }
+
     function startQrStream() {
       stopQrStream();
       setQrLoadingState("Connecting to WhatsApp…");
+
+      if (navigator.onLine === false) {
+        showQrErrorState({
+          title: "No Internet",
+          reason: "Your device appears to be offline. Reconnect to the internet, then tap Refresh QR or reload the page.",
+          hint: "Check your internet connection and try again."
+        });
+        return;
+      }
+
       qrSessionExpiry = Date.now() + configuredTimeoutMs;
       runQrProgressLoop();
+
+      // Client-side watchdog in case server hangs before sending any event
+      qrLoadWatchdog = setTimeout(() => {
+        if (!qrHasImage && currentMode === "qr") {
+          showQrErrorState({
+            title: "QR Load Timed Out",
+            reason: "The server took too long to generate a QR code (WhatsApp may be slow). Try again later, tap Refresh QR, or reload the page.",
+            hint: "Tap Refresh QR or reload the page."
+          });
+        }
+      }, QR_CLIENT_LOAD_TIMEOUT_MS);
 
       qrEventSource = new EventSource("/api/pair/qr");
 
@@ -1616,31 +1937,51 @@
       });
 
       qrEventSource.addEventListener("expired", (e) => {
-        let msg = "QR expired. Tap Refresh QR to generate a new one.";
+        qrServerErrorReceived = true;
+        let msg = "QR session expired before scanning. Tap Refresh QR or reload the page to generate a new one.";
         try { msg = JSON.parse(e.data).message || msg; } catch {}
-        stopQrStream();
-        qrProgressFill.style.transform = "scaleX(0)";
-        qrStatusLine.className = "status-line err";
-        qrPulse.style.display = "none";
-        qrStatusText.textContent = msg;
+        showQrErrorState({
+          title: "QR Expired",
+          reason: msg,
+          hint: "Tap Refresh QR below to generate a fresh code."
+        });
       });
 
       qrEventSource.addEventListener("error", (e) => {
-        let msg = "Connection lost or server busy. Tap Refresh QR to retry.";
+        // 1) Structured server-sent error event (`e.data` present)
         if (e.data) {
-          try { msg = JSON.parse(e.data).message || msg; } catch {}
+          qrServerErrorReceived = true;
+          let payload = {};
+          try { payload = JSON.parse(e.data); } catch {}
+          const title = classifyQrErrorTitle(payload.reason);
+          const reason = payload.message || "Unable to load QR code right now. Please try again later, tap Refresh QR, or reload the page.";
+          const hint = payload.retryAfterSec
+            ? `Wait ${payload.retryAfterSec}s, then tap Refresh QR.`
+            : "Try again in a moment, tap Refresh QR, or reload.";
+          showQrErrorState({ title, reason, hint });
+          return;
         }
-        stopQrStream();
-        qrStatusLine.className = "status-line err";
-        qrPulse.style.display = "none";
-        qrStatusText.textContent = msg;
+
+        // 2) Transport drop / server restart / offline (browser-synthesized error event)
+        if (qrServerErrorReceived) return;
+        const offline = navigator.onLine === false;
+        showQrErrorState({
+          title: offline ? "No Internet" : "Connection Lost",
+          reason: offline
+            ? "Internet connection was lost. Reconnect and tap Refresh QR or reload the page."
+            : qrHasImage
+              ? "Live QR connection was interrupted (network drop or server restarted). Tap Refresh QR or reload the page."
+              : "Could not connect to the QR server (server waking up, busy, or unreachable). Try again in a few seconds, tap Refresh QR, or reload the page.",
+          hint: "Tap Refresh QR or Reload Page below."
+        });
       });
     }
 
     qrRefreshBtn.addEventListener("click", startQrStream);
+    qrReloadBtn.addEventListener("click", () => window.location.reload());
 
     /* =================================================================
-       9. PAIRED SUCCESS VIEW
+       10. PAIRED SUCCESS VIEW
        ================================================================= */
     function showPairedSuccess(sessionId, stats) {
       stopPairPoll();
@@ -1648,13 +1989,13 @@
       finalSessionId.textContent = sessionId;
       if (stats) {
         if (stats.totalPaired !== undefined) {
-          document.getElementById("stat-total").textContent = Number(stats.totalPaired).toLocaleString();
+          statTotalOdo.set(Number(stats.totalPaired).toLocaleString("en-US"));
         }
         if (stats.liveSessions !== undefined) {
-          document.getElementById("stat-live").textContent = Number(stats.liveSessions).toLocaleString();
+          statLiveOdo.set(Number(stats.liveSessions).toLocaleString("en-US"));
         }
       } else {
-        refreshStats();
+        refreshStats(false);
       }
       setActiveView(viewSuccess);
     }
@@ -1681,13 +2022,12 @@
     });
 
     /* =================================================================
-       10. BOOT
+       11. BOOT
        ================================================================= */
     renderCountryList();
     validatePhoneInput();
     hydrateConfigAndStats();
 
-    // Auto-select QR tab if user visited /qr directly
     if (window.location.pathname === "/qr") {
       switchMode("qr", { updateUrl: false });
     }

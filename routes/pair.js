@@ -2,7 +2,7 @@ import express from "express";
 import { RATE_LIMIT_MAX_PAIR, RATE_LIMIT_WINDOW_MS } from "../config.js";
 import { isDbConnected } from "../db/sessionModel.js";
 import { sanitizePhoneNumber } from "../lib/id.js";
-import { createRateLimiter } from "../lib/middleware.js";
+import { createRateLimiter, isSseRequest, sendSseError } from "../lib/middleware.js";
 import { getPairingStatus, startPairingJob } from "../lib/pairing-engine.js";
 
 const pairRateLimit = createRateLimiter({
@@ -11,12 +11,14 @@ const pairRateLimit = createRateLimiter({
   label: "pairing",
 });
 
-function ensureDbReady(res) {
+function ensureDbReady(req, res) {
   if (!isDbConnected()) {
-    res.status(503).json({
-      status: false,
-      error: "Database is temporarily unavailable. Please try again shortly.",
-    });
+    const msg = "Database is temporarily unavailable. Please try again in a moment or reload the page.";
+    if (isSseRequest(req)) {
+      sendSseError(res, { message: msg, reason: "db_unavailable", statusCode: 503 });
+    } else {
+      res.status(503).json({ status: false, error: msg });
+    }
     return false;
   }
   return true;
@@ -30,12 +32,19 @@ export function createApiPairRouter() {
    * Server-Sent Events (SSE) stream for live QR pairing.
    */
   router.get("/qr", pairRateLimit, (req, res) => {
-    if (!ensureDbReady(res)) return;
+    if (!ensureDbReady(req, res)) return;
 
     let job;
     try {
       job = startPairingJob({ mode: "qr" });
     } catch (err) {
+      if (isSseRequest(req)) {
+        return sendSseError(res, {
+          message: err.message,
+          reason: err.reason || "server_busy",
+          statusCode: err.statusCode || 503,
+        });
+      }
       return res.status(err.statusCode || 503).json({ status: false, error: err.message });
     }
 
@@ -61,7 +70,9 @@ export function createApiPairRouter() {
       if (!res.writableEnded) res.end();
     };
 
-    job.events.on("qr", ({ dataUrl, expiresAt }) => sendEvent("qr", { dataUrl, expiresAt }));
+    job.events.on("qr", ({ dataUrl, rotation, expiresAt }) =>
+      sendEvent("qr", { dataUrl, rotation, expiresAt }),
+    );
     job.events.on("connecting", (p) => sendEvent("connecting", p));
     job.events.on("paired", (p) => {
       sendEvent("paired", p);
@@ -89,7 +100,7 @@ export function createApiPairRouter() {
    * Requests an 8-character WhatsApp pairing code and returns `{ status, code, token, expiresAt }`.
    */
   router.post("/code", pairRateLimit, async (req, res) => {
-    if (!ensureDbReady(res)) return;
+    if (!ensureDbReady(req, res)) return;
 
     const rawNum = req.body?.number ?? req.query?.number;
     const phone = sanitizePhoneNumber(rawNum);
@@ -162,7 +173,7 @@ export function createApiPairRouter() {
 export function createLegacyQrRouter() {
   const router = express.Router();
   router.get("/", pairRateLimit, (req, res) => {
-    if (!ensureDbReady(res)) return;
+    if (!ensureDbReady(req, res)) return;
 
     let job;
     try {
@@ -206,7 +217,7 @@ export function createLegacyQrRouter() {
 export function createLegacyCodeRouter() {
   const router = express.Router();
   router.get("/", pairRateLimit, (req, res) => {
-    if (!ensureDbReady(res)) return;
+    if (!ensureDbReady(req, res)) return;
 
     const phone = sanitizePhoneNumber(req.query?.number);
     if (!phone) {

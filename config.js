@@ -89,6 +89,7 @@ export const FOOTER_TEXT = String(process.env.FOOTER_TEXT || "Powered by wa-auth
 export const REPO_URL = normalizeHttpUrl(process.env.REPO_URL);
 export const API_CREATOR = String(process.env.API_CREATOR || "").trim();
 export const BROWSER_NAME = String(process.env.BROWSER_NAME || "Chrome").trim() || "Chrome";
+export const LOG_MASK_SENSITIVE = String(process.env.LOG_MASK_SENSITIVE ?? "true").trim().toLowerCase() !== "false";
 
 export const SESSION_NAME = String(process.env.SESSION_NAME || "_WA_AUTH_").trim() || "_WA_AUTH_";
 export const ALLOWED_SESSION_NAMES = [

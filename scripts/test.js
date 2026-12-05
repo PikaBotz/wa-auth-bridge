@@ -9,9 +9,11 @@ import {
   formatCount,
   makeId,
   parsePublicSessionId,
+  maskPhoneForLog,
+  maskSessionIdForLog,
   sanitizePhoneNumber,
 } from "../lib/id.js";
-import { createRateLimiter } from "../lib/middleware.js";
+import { createRateLimiter, isSseRequest, sendSseError } from "../lib/middleware.js";
 import { buildPostPairMessages, normalizeDeviceJid } from "../lib/pairing-engine.js";
 import { reconcileCounterSingletons, savePairedSession } from "../db/sessionModel.js";
 
@@ -203,7 +205,7 @@ await test("createRateLimiter blocks excess requests per IP with HTTP 429", asyn
 await test("resolveUiVersion selects v1 and falls back cleanly with terminal warning for unavailable versions", async () => {
   const __dir = path.dirname(fileURLToPath(import.meta.url));
   const pkg = JSON.parse(fs.readFileSync(path.join(__dir, "..", "package.json"), "utf8"));
-  assert.equal(pkg.version, "1.0.1");
+  assert.equal(pkg.version, "1.0.2");
   assert.deepEqual([...AVAILABLE_UI_VERSIONS], ["v1"]);
   assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "index.html")), true);
   assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "404.html")), true);
@@ -226,6 +228,36 @@ await test("resolveUiVersion selects v1 and falls back cleanly with terminal war
   assert.equal(num3.active, "v1");
   assert.equal(num3.fellBack, true);
   assert.ok(num3.warning.includes("v3"));
+});
+
+await test("v1.0.2 log masking, SSE error helper & v1 UI invariants (odometer, single-line QR meta, clean footer, QR error panel)", async () => {
+  assert.equal(maskPhoneForLog("919876543210", { mask: true }), "+91******3210");
+  assert.equal(maskPhoneForLog("919876543210:42@s.whatsapp.net", { mask: false }), "+919876543210");
+  assert.equal(maskSessionIdForLog("ab12_WA_AUTH_cd34ef56"), "ab12...ef56");
+
+  assert.equal(isSseRequest({ headers: { accept: "text/event-stream" } }), true);
+  assert.equal(isSseRequest({ headers: { accept: "application/json" } }), false);
+
+  let written = "";
+  let ended = false;
+  const mockRes = {
+    writableEnded: false,
+    headersSent: false,
+    status() { return this; },
+    setHeader() {},
+    write(chunk) { written += chunk; },
+    end() { ended = true; this.writableEnded = true; },
+  };
+  sendSseError(mockRes, { message: "Server busy", reason: "server_busy", statusCode: 503 });
+  assert.equal(ended, true);
+  assert.ok(written.includes("event: error") && written.includes("server_busy"));
+
+  const __dir = path.dirname(fileURLToPath(import.meta.url));
+  const html = fs.readFileSync(path.join(__dir, "..", "public", "v1", "index.html"), "utf8");
+  assert.ok(html.includes("function createOdometer("), "Odometer roller must exist in v1 UI");
+  assert.ok(html.includes("qr-error-box") && html.includes("qrReloadBtn"), "QR error state & reload button must exist");
+  assert.ok(html.includes("flex-wrap: nowrap"), "QR meta line must not wrap");
+  assert.ok(!html.includes("footer-repo-link"), "Footer must not render Repository link");
 });
 
 console.log(`\nALL ${passed} wa-auth-bridge unit tests passed.`);
