@@ -17,4 +17,4 @@
 * **`lib/id.js`** — Cryptographically secure `makeId()` (`crypto.randomBytes`), `buildPublicSessionId()`, `parsePublicSessionId()`, and `sanitizePhoneNumber()`.
 * **`lib/middleware.js`** — Zero-dependency security headers, `CORS_ORIGINS` allowlist, and bounded sliding-window IP rate limiter.
 * **`routes/{pair,session}.js`** — REST, SSE, white-label config, and legacy compatibility routers.
-* **`public/{index,qr,pair,404}.html`** — Zero-XSS standalone web pages dynamically hydrated via `GET /api/config`.
+* **`public/v1/{index,404}.html`** — Finalized responsive single-page UI (`v1`) dynamically hydrated via `GET /api/config` (with `BRAND_BADGE` as `<title>`). Future themes can be dropped into `public/v2/` and registered in `AVAILABLE_UI_VERSIONS` inside `config.js`.

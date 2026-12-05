@@ -28,9 +28,8 @@ npm start
 ```
 
 Open **`http://localhost:8000`** in your browser:
-* **`/`** — Dashboard with live session counters
-* **`/pair`** — Link with Phone Number (8-character Pair Code)
-* **`/qr`** — Live QR Scanner (auto-refreshing via SSE)
+* **`/`** or **`/pair`** — Single-page UI opened on Phone Pairing (searchable 242-country picker + 7-digit validation)
+* **`/qr`** — Single-page UI opened directly on the live QR Scanner (synced 20s rotation bar)
 
 ---
 
@@ -41,7 +40,8 @@ Open **`http://localhost:8000`** in your browser:
 | `MONGODB_URL` | **Yes** | — | MongoDB Atlas / self-hosted URI (never commit real credentials) |
 | `PORT` | No | `8000` | HTTP port (`0.0.0.0:$PORT`) |
 | `BRAND_NAME` | No | `WA Auth Bridge` | Display name in UI titles, `/health`, and WhatsApp message |
-| `BRAND_BADGE` | No | `WhatsApp Session Server` | Top pill badge on the dashboard |
+| `UI_VERSION` | No | `v1` | Active UI theme under `public/<version>/` (falls back to `v1` with a terminal warning if unavailable) |
+| `BRAND_BADGE` | No | `WhatsApp Session Server` | Browser tab title (`<title>`) shown on tabs and minimized windows |
 | `BRAND_TAGLINE` | No | *(generic description)* | Subtitle shown on the dashboard |
 | `FOOTER_TEXT` | No | `Powered by wa-auth-bridge` | Footer text across all pages |
 | `REPO_URL` | No | *(hidden)* | Optional link for the dashboard's Repository button |

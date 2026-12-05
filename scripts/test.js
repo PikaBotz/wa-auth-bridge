@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { getPublicUiConfig } from "../config.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { AVAILABLE_UI_VERSIONS, getPublicUiConfig, resolveUiVersion } from "../config.js";
 import {
   buildPublicSessionId,
   formatCount,
@@ -195,6 +198,34 @@ await test("createRateLimiter blocks excess requests per IP with HTTP 429", asyn
 
   assert.equal(nextCount, 2);
   assert.equal(blockedStatus, 429);
+});
+
+await test("resolveUiVersion selects v1 and falls back cleanly with terminal warning for unavailable versions", async () => {
+  const __dir = path.dirname(fileURLToPath(import.meta.url));
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dir, "..", "package.json"), "utf8"));
+  assert.equal(pkg.version, "1.0.1");
+  assert.deepEqual([...AVAILABLE_UI_VERSIONS], ["v1"]);
+  assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "index.html")), true);
+  assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "404.html")), true);
+
+  const def = resolveUiVersion("");
+  assert.equal(def.active, "v1");
+  assert.equal(def.fellBack, false);
+  assert.equal(def.warning, null);
+
+  const v1 = resolveUiVersion("v1");
+  assert.equal(v1.active, "v1");
+  assert.equal(v1.fellBack, false);
+
+  const v2 = resolveUiVersion("v2");
+  assert.equal(v2.active, "v1");
+  assert.equal(v2.fellBack, true);
+  assert.ok(v2.warning.includes("v2") && v2.warning.includes("not available"));
+
+  const num3 = resolveUiVersion("3");
+  assert.equal(num3.active, "v1");
+  assert.equal(num3.fellBack, true);
+  assert.ok(num3.warning.includes("v3"));
 });
 
 console.log(`\nALL ${passed} wa-auth-bridge unit tests passed.`);

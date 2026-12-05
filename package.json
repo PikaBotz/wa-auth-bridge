@@ -1,6 +1,6 @@
 {
   "name": "wa-auth-bridge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted WhatsApp QR Code & Phone Pairing Code session server with MongoDB TTL storage, live SSE streaming, and CORS-ready REST APIs.",
   "type": "module",
   "main": "index.js",

@@ -1,4 +1,5 @@
 import dns from "node:dns";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -7,7 +8,14 @@ try {
   dns.setDefaultResultOrder?.("ipv4first");
 } catch {}
 
-import { BRAND_NAME, PORT, SESSION_FETCH_ALIAS } from "./config.js";
+import {
+  BRAND_NAME,
+  DEFAULT_UI_VERSION,
+  PORT,
+  SESSION_FETCH_ALIAS,
+  UI_RESOLUTION,
+  UI_VERSION,
+} from "./config.js";
 import { connectDatabase, isDbConnected } from "./db/sessionModel.js";
 import { log } from "./lib/logger.js";
 import { corsMiddleware, securityHeaders } from "./lib/middleware.js";
@@ -30,6 +38,11 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 
+const candidateUiDir = path.join(PUBLIC_DIR, UI_VERSION);
+const activeUiDir = fs.existsSync(path.join(candidateUiDir, "index.html"))
+  ? candidateUiDir
+  : path.join(PUBLIC_DIR, DEFAULT_UI_VERSION);
+
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -46,6 +59,7 @@ app.get("/health", (_req, res) => {
   res.status(dbReady ? 200 : 503).json({
     ok: dbReady,
     service: BRAND_NAME,
+    uiVersion: UI_VERSION,
     dbConnected: dbReady,
     ...metrics,
     uptimeSec: Math.floor(process.uptime()),
@@ -68,17 +82,18 @@ if (SESSION_FETCH_ALIAS) {
 app.use("/qr-code", createLegacyQrRouter());
 app.use("/code", createLegacyCodeRouter());
 
-// Standalone white-labeled Web UI pages
-app.get("/", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "index.html")));
-app.get("/qr", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "qr.html")));
-app.get("/pair", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "pair.html")));
+// Versioned Single-Page Web UI (`/`, `/pair`, and `/qr` auto-open the matching mode)
+const serveSpa = (_req, res) => res.sendFile(path.join(activeUiDir, "index.html"));
+app.get("/", serveSpa);
+app.get("/pair", serveSpa);
+app.get("/qr", serveSpa);
 
 // 404 fallback
 app.use((req, res) => {
   if (req.path.startsWith("/api/") || req.path.startsWith("/getsession")) {
     return res.status(404).json({ status: false, error: "Endpoint not found." });
   }
-  return res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
+  return res.status(404).sendFile(path.join(activeUiDir, "404.html"));
 });
 
 // Express error handler
@@ -92,11 +107,15 @@ app.use((err, _req, res, _next) => {
 let server = null;
 
 async function boot() {
+  if (UI_RESOLUTION.fellBack && UI_RESOLUTION.warning) {
+    log.warn(UI_RESOLUTION.warning, "UI");
+  }
+
   await cleanTempDirectoryOnBoot();
 
   server = app.listen(PORT, "0.0.0.0", () => {
     log.info(
-      `${BRAND_NAME} listening on http://0.0.0.0:${PORT}${SESSION_FETCH_ALIAS ? ` (session alias: ${SESSION_FETCH_ALIAS})` : ""}`,
+      `${BRAND_NAME} listening on http://0.0.0.0:${PORT} (UI: ${UI_VERSION}${SESSION_FETCH_ALIAS ? `, session alias: ${SESSION_FETCH_ALIAS}` : ""})`,
       "HTTP",
     );
   });

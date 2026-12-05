@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WhatsApp Session Server</title>
+  <meta name="description" content="Self-hosted WhatsApp QR Code & Phone Pairing Code session server." />
+  <meta name="theme-color" content="#0A0A0B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Triple Palette: #0A0A0B | #087F8C | #5AAA95 */
+      --bg: #0A0A0B;
+      --surface: #111417;
+      --surface-2: #161B1F;
+      --surface-hover: #1B2227;
+      --border: rgba(90, 170, 149, 0.16);
+      --border-strong: rgba(90, 170, 149, 0.38);
+      --teal: #087F8C;
+      --mint: #5AAA95;
+      --text: #F2F5F7;
+      --muted: #8B979D;
+      --muted-dim: #5D696F;
+      --err: #F06A6A;
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-pill: 999px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      height: 100%;
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image:
+        radial-gradient(62% 48% at 50% 4%, rgba(8, 127, 140, 0.16) 0%, rgba(8, 127, 140, 0.04) 48%, transparent 76%),
+        radial-gradient(45% 40% at 88% 92%, rgba(90, 170, 149, 0.08) 0%, transparent 72%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(90, 170, 149, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(90, 170, 149, 0.024) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        clamp(16px, 5vw, 28px)
+        max(14px, env(safe-area-inset-bottom));
+    }
+
+    .center-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 8px;
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      margin-bottom: clamp(16px, 2.8dvh, 24px);
+    }
+
+    h1#brand-name {
+      font-size: clamp(1.5rem, 4.4vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .brand-desc {
+      font-size: clamp(0.76rem, 2.2vw, 0.84rem);
+      line-height: 1.48;
+      color: var(--muted);
+      max-width: 340px;
+      font-weight: 400;
+    }
+
+    /* Inline Stats Row */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 4vw, 22px);
+      margin-bottom: clamp(14px, 2.2dvh, 20px);
+      min-height: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 2.5vw, 0.96rem);
+      font-weight: 600;
+      color: var(--text);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .stat-label {
+      font-size: clamp(0.72rem, 2vw, 0.77rem);
+      color: var(--muted);
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(90, 170, 149, 0.22);
+    }
+
+    /* Segmented Mode Switcher */
+    .mode-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      margin-bottom: clamp(16px, 2.6dvh, 22px);
+      width: min(290px, 100%);
+    }
+
+    .mode-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--teal), #0A929F);
+      box-shadow: 0 2px 12px rgba(8, 127, 140, 0.35);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .mode-switch[data-mode="qr"] .mode-pill {
+      transform: translateX(100%);
+    }
+
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: color 0.18s ease;
+    }
+
+    .mode-btn[aria-selected="true"] { color: #FFFFFF; }
+    .mode-btn:hover:not([aria-selected="true"]) { color: var(--text); }
+
+    /* Views + Gentle Upward Motion */
+    .view {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .view.active {
+      display: flex;
+      animation: viewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Unified Phone Input + Custom Country Picker */
+    .phone-field-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .phone-composite {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .phone-composite:focus-within {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.22);
+    }
+
+    .country-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 11px 0 13px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+      transition: background 0.15s ease;
+    }
+
+    .country-trigger:hover { background: rgba(90, 170, 149, 0.08); }
+    .country-trigger .flag { font-size: 1.08rem; line-height: 1; }
+    .country-trigger .chev {
+      width: 13px;
+      height: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .country-trigger[aria-expanded="true"] .chev {
+      transform: rotate(180deg);
+      color: var(--mint);
+    }
+
+    .phone-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 0 14px;
+    }
+
+    .phone-input::placeholder {
+      color: var(--muted-dim);
+      font-family: var(--font-sans);
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+
+    .digit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding-right: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted-dim);
+      user-select: none;
+      transition: color 0.18s ease;
+    }
+    .digit-badge.ready { color: var(--mint); }
+
+    /* Custom Searchable Country Dropdown */
+    .country-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #0F1316;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(8, 127, 140, 0.14);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .country-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .country-search-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 127, 140, 0.06);
+    }
+
+    .country-search-box svg { width: 15px; height: 15px; color: var(--mint); flex-shrink: 0; }
+
+    .country-search-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+    }
+
+    .country-search-input::placeholder { color: var(--muted-dim); }
+
+    .country-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted-dim);
+      flex-shrink: 0;
+    }
+
+    .country-list {
+      max-height: min(230px, 34dvh);
+      overflow-y: auto;
+      padding: 5px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(90, 170, 149, 0.32) transparent;
+    }
+
+    .country-list::-webkit-scrollbar { width: 6px; }
+    .country-list::-webkit-scrollbar-track { background: transparent; }
+    .country-list::-webkit-scrollbar-thumb {
+      background: rgba(90, 170, 149, 0.28);
+      border-radius: 99px;
+    }
+
+    .country-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .country-option:hover,
+    .country-option.highlighted { background: rgba(8, 127, 140, 0.2); }
+
+    .country-option.selected {
+      background: rgba(90, 170, 149, 0.15);
+      color: #FFFFFF;
+    }
+
+    .country-option .opt-flag { font-size: 1.05rem; width: 22px; text-align: center; flex-shrink: 0; }
+    .country-option .opt-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .country-option .opt-dial { font-family: var(--font-mono); font-size: 0.8rem; color: var(--mint); font-weight: 600; flex-shrink: 0; }
+    .country-empty { padding: 20px 12px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+
+    /* Primary Action Button */
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--teal) 0%, #0E939C 55%, var(--mint) 100%);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(8, 127, 140, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 28px rgba(8, 127, 140, 0.4);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.985); }
+    .btn-primary:disabled {
+      background: var(--surface-2);
+      color: var(--muted-dim);
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(90, 170, 149, 0.08);
+    }
+
+    /* Pair Result Area — 1:1 Aligned Skeleton & Loaded State */
+    .pair-output {
+      width: 100%;
+      margin-top: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pair-output.visible {
+      display: flex;
+      animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .pair-state-block {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pair-state-block.active { display: flex; }
+
+    .pair-code-header {
+      width: 100%;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pair-code-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .copy-chip {
+      height: 24px;
+      background: rgba(90, 170, 149, 0.1);
+      border: 1px solid rgba(90, 170, 149, 0.24);
+      color: var(--mint);
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .copy-chip:hover { background: rgba(90, 170, 149, 0.2); color: #FFFFFF; }
+
+    .code-tiles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1.3vw, 7px);
+      width: 100%;
+      height: clamp(42px, 10vw, 48px);
+      cursor: pointer;
+    }
+
+    .code-tile {
+      width: clamp(30px, 8.8vw, 42px);
+      height: clamp(42px, 10vw, 48px);
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 3.6vw, 1.24rem);
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .code-tiles:hover .code-tile { border-color: var(--mint); }
+
+    .code-sep {
+      width: 10px;
+      text-align: center;
+      color: var(--muted-dim);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* Status Line */
+    .status-line {
+      width: 100%;
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .status-line.err { color: var(--err); }
+    .status-line.ok { color: var(--mint); }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(90, 170, 149, 0.6);
+      animation: pulseRing 1.7s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(90, 170, 149, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(90, 170, 149, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(90, 170, 149, 0); }
+    }
+
+    /* QR Scanner View */
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .qr-frame {
+      position: relative;
+      width: clamp(164px, 25dvh, 212px);
+      height: clamp(164px, 25dvh, 212px);
+      padding: 11px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(90, 170, 149, 0.35), 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .qr-frame.loading {
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .qr-progress-wrap {
+      width: clamp(164px, 25dvh, 212px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .qr-progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(90, 170, 149, 0.14);
+      overflow: hidden;
+    }
+
+    .qr-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--teal), var(--mint));
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    .qr-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-wrap: wrap;
+    }
+
+    /* Highlighted 20s countdown ONLY */
+    .qr-timer-highlight {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--mint);
+      opacity: 1;
+      letter-spacing: 0.01em;
+    }
+
+    .qr-meta-dim { color: var(--muted); opacity: 0.72; }
+
+    .qr-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* Paired Success View */
+    .success-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(90, 170, 149, 0.14);
+      border: 1px solid rgba(90, 170, 149, 0.45);
+      color: var(--mint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 0 28px rgba(90, 170, 149, 0.25);
+    }
+
+    .success-title { font-size: 1.12rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .success-sub { font-size: 0.8rem; color: var(--muted); text-align: center; margin-bottom: 14px; max-width: 340px; }
+
+    .session-id-box {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px dashed rgba(90, 170, 149, 0.45);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--mint);
+      text-align: center;
+      word-break: break-all;
+      user-select: all;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    /* Shimmer Skeleton */
+    .skel {
+      position: relative;
+      overflow: hidden;
+      background: #14191D;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .skel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(90, 170, 149, 0.12) 45%,
+        rgba(8, 127, 140, 0.18) 55%,
+        transparent 100%
+      );
+      animation: shimmer 1.35s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .skel-stat { width: 46px; height: 15px; vertical-align: middle; }
+    .skel-tile {
+      width: clamp(30px, 8.8vw, 42px);
+      height: clamp(42px, 10vw, 48px);
+      border-radius: 10px;
+      border: 1px solid rgba(90, 170, 149, 0.08);
+      flex-shrink: 0;
+    }
+    .skel-qr { width: 100%; height: 100%; border-radius: 10px; }
+
+    /* Footer — No Dividing Line */
+    .app-footer {
+      width: 100%;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--muted-dim);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .app-footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .app-footer a:hover { color: var(--mint); }
+
+    /* Spinner */
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Adaptive Breakpoints for Compact Phones, Short Viewports & Large Displays */
+    @media (max-width: 365px) {
+      .country-trigger { padding: 0 8px 0 10px; font-size: 0.82rem; }
+      .phone-input { padding: 0 10px; font-size: 0.88rem; }
+      .code-tile, .skel-tile { width: 28px; height: 40px; font-size: 0.95rem; border-radius: 8px; }
+      .code-tiles { height: 40px; gap: 3px; }
+      .code-sep { width: 7px; font-size: 0.85rem; }
+    }
+
+    @media (max-height: 660px) {
+      .brand-header { margin-bottom: 12px; }
+      .stats-bar { margin-bottom: 10px; }
+      .mode-switch { margin-bottom: 12px; }
+      .qr-frame { width: 154px; height: 154px; padding: 9px; }
+      .qr-progress-wrap { width: 154px; }
+    }
+
+    @media (min-width: 768px) {
+      .center-stage { max-width: 456px; }
+      .phone-composite { height: 52px; }
+      .btn-primary { height: 48px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="center-stage">
+      <!-- Brand Header -->
+      <header class="brand-header">
+        <h1 id="brand-name">WA Auth Bridge</h1>
+        <p class="brand-desc" id="brand-tagline">
+          Link your WhatsApp account via Pair Code or QR Scanner to generate a private Session ID.
+        </p>
+      </header>
+
+      <!-- Live Stats with Shimmer Skeletons -->
+      <div class="stats-bar" aria-live="polite">
+        <div class="stat-item">
+          <span class="stat-num" id="stat-total"><span class="skel skel-stat"></span></span>
+          <span class="stat-label">Total Connected</span>
+        </div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div class="stat-item">
+          <span class="stat-num" id="stat-live"><span class="skel skel-stat"></span></span>
+          <span class="stat-label">Active Sessions</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="mode-switch" id="modeSwitch" data-mode="pair" role="tablist" aria-label="Linking method">
+        <div class="mode-pill" aria-hidden="true"></div>
+        <button class="mode-btn" id="tabPair" role="tab" aria-selected="true" aria-controls="viewPair" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Pair Code
+        </button>
+        <button class="mode-btn" id="tabQr" role="tab" aria-selected="false" aria-controls="viewQr" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>
+          QR Scanner
+        </button>
+      </div>
+
+      <!-- VIEW 1: PAIR CODE -->
+      <section class="view active" id="viewPair" role="tabpanel" aria-labelledby="tabPair">
+        <form id="pairForm" style="width:100%;" novalidate autocomplete="off">
+          <div class="phone-field-wrap" id="countryFieldWrap">
+            <div class="phone-composite">
+              <button
+                type="button"
+                class="country-trigger"
+                id="countryTrigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                title="Select or search country code"
+              >
+                <span class="flag" id="selectedFlag">🇮🇳</span>
+                <span id="selectedDial">+91</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+
+              <input
+                type="tel"
+                inputmode="numeric"
+                class="phone-input"
+                id="phoneInput"
+                placeholder="Enter WhatsApp number"
+                maxlength="15"
+                aria-label="WhatsApp phone number without country code"
+              />
+              <span class="digit-badge" id="digitBadge" title="Minimum 7 digits required">0/7+</span>
+            </div>
+
+            <!-- Custom Searchable Country Dropdown -->
+            <div class="country-dropdown" id="countryDropdown" role="dialog" aria-label="Search country code">
+              <div class="country-search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="text"
+                  class="country-search-input"
+                  id="countrySearch"
+                  placeholder="Search country name or +code..."
+                  autocomplete="off"
+                />
+                <span class="country-count" id="countryCount">242</span>
+              </div>
+              <div class="country-list" id="countryList" role="listbox"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="generateBtn" disabled>
+            Generate Pair Code
+          </button>
+        </form>
+
+        <!-- Error / Validation Status -->
+        <div class="status-line err" id="pairErrorLine" style="display:none; margin-top:12px;"></div>
+
+        <!-- Pair Output: Exact 1:1 Aligned Skeleton & Loaded Blocks -->
+        <div class="pair-output" id="pairOutput">
+          <!-- Skeleton State -->
+          <div class="pair-state-block" id="pairSkelBlock" aria-busy="true">
+            <div class="pair-code-header">
+              <span class="skel" style="width:94px;height:13px;border-radius:4px;"></span>
+              <span class="skel" style="width:92px;height:24px;border-radius:999px;"></span>
+            </div>
+            <div class="code-tiles" style="cursor:default;">
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+              <span class="code-sep">-</span>
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+              <span class="skel skel-tile"></span>
+            </div>
+            <div class="status-line">
+              <span class="skel" style="width:196px;height:13px;border-radius:4px;"></span>
+            </div>
+          </div>
+
+          <!-- Loaded State -->
+          <div class="pair-state-block" id="pairLoadedBlock">
+            <div class="pair-code-header">
+              <span class="pair-code-label">Pairing Code</span>
+              <button type="button" class="copy-chip" id="copyCodeBtn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Tap to copy
+              </button>
+            </div>
+            <div class="code-tiles" id="codeTiles" title="Click to copy pairing code"></div>
+            <div class="status-line" id="pairStatusLine">
+              <span class="pulse-dot"></span>
+              <span id="pairStatusText">Enter code in WhatsApp → Linked Devices…</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: QR SCANNER -->
+      <section class="view" id="viewQr" role="tabpanel" aria-labelledby="tabQr">
+        <div class="qr-stage">
+          <div class="qr-frame loading" id="qrFrame">
+            <div class="skel skel-qr" id="qrSkel"></div>
+            <img id="qrImg" alt="WhatsApp QR Code" style="display:none;" />
+          </div>
+
+          <div class="qr-progress-wrap">
+            <div class="qr-progress-track">
+              <div class="qr-progress-fill" id="qrProgressFill"></div>
+            </div>
+            <div class="qr-meta" id="qrMeta">
+              <span class="skel" style="width:180px;height:13px;"></span>
+            </div>
+          </div>
+
+          <div class="status-line" id="qrStatusLine">
+            <span class="pulse-dot" id="qrPulse"></span>
+            <span id="qrStatusText">Connecting to WhatsApp…</span>
+          </div>
+
+          <div class="qr-actions">
+            <button type="button" class="btn-ghost" id="qrRefreshBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh QR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PAIRED SUCCESS -->
+      <section class="view" id="viewSuccess" aria-live="polite">
+        <div class="success-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="success-title">WhatsApp Linked</div>
+        <div class="success-sub">Your Session ID is ready below and has also been sent to your WhatsApp Saved Messages.</div>
+        <div class="session-id-box" id="finalSessionId" title="Tap to copy Session ID"></div>
+        <button type="button" class="btn-primary" id="copySessionBtn">Copy Session ID</button>
+        <button type="button" class="btn-ghost" id="linkAnotherBtn" style="margin-top:12px;">Link Another Device</button>
+      </section>
+    </main>
+
+    <!-- Footer (Zero Dividing Line) -->
+    <footer class="app-footer">
+      <span id="footer-text">Powered by wa-auth-bridge</span>
+      <span id="footer-repo-sep" style="display:none;" aria-hidden="true">•</span>
+      <a id="footer-repo-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Repository</a>
+    </footer>
+  </div>
+
+  <script>
+    /* =================================================================
+       1. COMPLETE 242-COUNTRY DIAL CODE REGISTRY
+       ================================================================= */
+    const COUNTRIES_RAW = [
+      ["Afghanistan","AF","93"],["Albania","AL","355"],["Algeria","DZ","213"],["American Samoa","AS","1684"],
+      ["Andorra","AD","376"],["Angola","AO","244"],["Anguilla","AI","1264"],["Antigua & Barbuda","AG","1268"],
+      ["Argentina","AR","54"],["Armenia","AM","374"],["Aruba","AW","297"],["Australia","AU","61"],
+      ["Austria","AT","43"],["Azerbaijan","AZ","994"],["Bahamas","BS","1242"],["Bahrain","BH","973"],
+      ["Bangladesh","BD","880"],["Barbados","BB","1246"],["Belarus","BY","375"],["Belgium","BE","32"],
+      ["Belize","BZ","501"],["Benin","BJ","229"],["Bermuda","BM","1441"],["Bhutan","BT","975"],
+      ["Bolivia","BO","591"],["Bosnia & Herzegovina","BA","387"],["Botswana","BW","267"],["Brazil","BR","55"],
+      ["British Indian Ocean Territory","IO","246"],["British Virgin Islands","VG","1284"],["Brunei","BN","673"],["Bulgaria","BG","359"],
+      ["Burkina Faso","BF","226"],["Burundi","BI","257"],["Cambodia","KH","855"],["Cameroon","CM","237"],
+      ["Canada","CA","1"],["Cape Verde","CV","238"],["Caribbean Netherlands","BQ","599"],["Cayman Islands","KY","1345"],
+      ["Central African Republic","CF","236"],["Chad","TD","235"],["Chile","CL","56"],["China","CN","86"],
+      ["Christmas Island","CX","61"],["Cocos Islands","CC","61"],["Colombia","CO","57"],["Comoros","KM","269"],
+      ["Congo (DRC)","CD","243"],["Congo (Republic)","CG","242"],["Cook Islands","CK","682"],["Costa Rica","CR","506"],
+      ["Côte d'Ivoire","CI","225"],["Croatia","HR","385"],["Cuba","CU","53"],["Curaçao","CW","599"],
+      ["Cyprus","CY","357"],["Czech Republic","CZ","420"],["Denmark","DK","45"],["Djibouti","DJ","253"],
+      ["Dominica","DM","1767"],["Dominican Republic","DO","1809"],["Ecuador","EC","593"],["Egypt","EG","20"],
+      ["El Salvador","SV","503"],["Equatorial Guinea","GQ","240"],["Eritrea","ER","291"],["Estonia","EE","372"],
+      ["Eswatini","SZ","268"],["Ethiopia","ET","251"],["Falkland Islands","FK","500"],["Faroe Islands","FO","298"],
+      ["Fiji","FJ","679"],["Finland","FI","358"],["France","FR","33"],["French Guiana","GF","594"],
+      ["French Polynesia","PF","689"],["Gabon","GA","241"],["Gambia","GM","220"],["Georgia","GE","995"],
+      ["Germany","DE","49"],["Ghana","GH","233"],["Gibraltar","GI","350"],["Greece","GR","30"],
+      ["Greenland","GL","299"],["Grenada","GD","1473"],["Guadeloupe","GP","590"],["Guam","GU","1671"],
+      ["Guatemala","GT","502"],["Guernsey","GG","44"],["Guinea","GN","224"],["Guinea-Bissau","GW","245"],
+      ["Guyana","GY","592"],["Haiti","HT","509"],["Honduras","HN","504"],["Hong Kong","HK","852"],
+      ["Hungary","HU","36"],["Iceland","IS","354"],["India","IN","91"],["Indonesia","ID","62"],
+      ["Iran","IR","98"],["Iraq","IQ","964"],["Ireland","IE","353"],["Isle of Man","IM","44"],
+      ["Israel","IL","972"],["Italy","IT","39"],["Jamaica","JM","1876"],["Japan","JP","81"],
+      ["Jersey","JE","44"],["Jordan","JO","962"],["Kazakhstan","KZ","7"],["Kenya","KE","254"],
+      ["Kiribati","KI","686"],["Kosovo","XK","383"],["Kuwait","KW","965"],["Kyrgyzstan","KG","996"],
+      ["Laos","LA","856"],["Latvia","LV","371"],["Lebanon","LB","961"],["Lesotho","LS","266"],
+      ["Liberia","LR","231"],["Libya","LY","218"],["Liechtenstein","LI","423"],["Lithuania","LT","370"],
+      ["Luxembourg","LU","352"],["Macau","MO","853"],["Madagascar","MG","261"],["Malawi","MW","265"],
+      ["Malaysia","MY","60"],["Maldives","MV","960"],["Mali","ML","223"],["Malta","MT","356"],
+      ["Marshall Islands","MH","692"],["Martinique","MQ","596"],["Mauritania","MR","222"],["Mauritius","MU","230"],
+      ["Mayotte","YT","262"],["Mexico","MX","52"],["Micronesia","FM","691"],["Moldova","MD","373"],
+      ["Monaco","MC","377"],["Mongolia","MN","976"],["Montenegro","ME","382"],["Montserrat","MS","1664"],
+      ["Morocco","MA","212"],["Mozambique","MZ","258"],["Myanmar","MM","95"],["Namibia","NA","264"],
+      ["Nauru","NR","674"],["Nepal","NP","977"],["Netherlands","NL","31"],["New Caledonia","NC","687"],
+      ["New Zealand","NZ","64"],["Nicaragua","NI","505"],["Niger","NE","227"],["Nigeria","NG","234"],
+      ["Niue","NU","683"],["Norfolk Island","NF","672"],["North Korea","KP","850"],["North Macedonia","MK","389"],
+      ["Northern Mariana Islands","MP","1670"],["Norway","NO","47"],["Oman","OM","968"],["Pakistan","PK","92"],
+      ["Palau","PW","680"],["Palestine","PS","970"],["Panama","PA","507"],["Papua New Guinea","PG","675"],
+      ["Paraguay","PY","595"],["Peru","PE","51"],["Philippines","PH","63"],["Poland","PL","48"],
+      ["Portugal","PT","351"],["Puerto Rico","PR","1787"],["Qatar","QA","974"],["Réunion","RE","262"],
+      ["Romania","RO","40"],["Russia","RU","7"],["Rwanda","RW","250"],["Saint Barthélemy","BL","590"],
+      ["Saint Helena","SH","290"],["Saint Kitts & Nevis","KN","1869"],["Saint Lucia","LC","1758"],["Saint Martin","MF","590"],
+      ["Saint Pierre & Miquelon","PM","508"],["Saint Vincent","VC","1784"],["Samoa","WS","685"],["San Marino","SM","378"],
+      ["São Tomé & Príncipe","ST","239"],["Saudi Arabia","SA","966"],["Senegal","SN","221"],["Serbia","RS","381"],
+      ["Seychelles","SC","248"],["Sierra Leone","SL","232"],["Singapore","SG","65"],["Sint Maarten","SX","1721"],
+      ["Slovakia","SK","421"],["Slovenia","SI","386"],["Solomon Islands","SB","677"],["Somalia","SO","252"],
+      ["South Africa","ZA","27"],["South Korea","KR","82"],["South Sudan","SS","211"],["Spain","ES","34"],
+      ["Sri Lanka","LK","94"],["Sudan","SD","249"],["Suriname","SR","597"],["Svalbard & Jan Mayen","SJ","47"],
+      ["Sweden","SE","46"],["Switzerland","CH","41"],["Syria","SY","963"],["Taiwan","TW","886"],
+      ["Tajikistan","TJ","992"],["Tanzania","TZ","255"],["Thailand","TH","66"],["Timor-Leste","TL","670"],
+      ["Togo","TG","228"],["Tokelau","TK","690"],["Tonga","TO","676"],["Trinidad & Tobago","TT","1868"],
+      ["Tunisia","TN","216"],["Turkey","TR","90"],["Turkmenistan","TM","993"],["Turks & Caicos","TC","1649"],
+      ["Tuvalu","TV","688"],["U.S. Virgin Islands","VI","1340"],["Uganda","UG","256"],["Ukraine","UA","380"],
+      ["United Arab Emirates","AE","971"],["United Kingdom","GB","44"],["United States","US","1"],["Uruguay","UY","598"],
+      ["Uzbekistan","UZ","998"],["Vanuatu","VU","678"],["Vatican City","VA","379"],["Venezuela","VE","58"],
+      ["Vietnam","VN","84"],["Wallis & Futuna","WF","681"],["Western Sahara","EH","212"],["Yemen","YE","967"],
+      ["Zambia","ZM","260"],["Zimbabwe","ZW","263"]
+    ];
+
+    function isoToFlag(iso) {
+      return iso.toUpperCase().replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+    }
+
+    const COUNTRIES = COUNTRIES_RAW.map(([name, iso, dial]) => ({
+      name,
+      iso,
+      dial,
+      flag: isoToFlag(iso),
+      searchKey: `${name.toLowerCase()} ${iso.toLowerCase()} +${dial} ${dial}`
+    }));
+
+    const MIN_LOCAL_DIGITS = 7;
+    const MAX_E164_DIGITS = 15;
+    const QR_ROTATE_MS = 20_000; // Synced to WhatsApp's ~20s QR rotation cycle
+
+    let selectedCountry = COUNTRIES.find((c) => c.iso === "IN") || COUNTRIES[0];
+    let filteredCountries = [...COUNTRIES];
+    let highlightedIdx = -1;
+    let currentMode = "pair";
+    let pairPollTimer = null;
+    let pairBusy = false;
+    let currentPairCode = "";
+
+    let qrEventSource = null;
+    let qrAnimFrame = null;
+    let qrCycleStart = 0;
+    let qrSessionExpiry = 0;
+    let qrHasImage = false;
+    let configuredTimeoutMs = 90_000;
+
+    /* =================================================================
+       2. DOM REFERENCES
+       ================================================================= */
+    const modeSwitch = document.getElementById("modeSwitch");
+    const tabPair = document.getElementById("tabPair");
+    const tabQr = document.getElementById("tabQr");
+    const viewPair = document.getElementById("viewPair");
+    const viewQr = document.getElementById("viewQr");
+    const viewSuccess = document.getElementById("viewSuccess");
+
+    const countryFieldWrap = document.getElementById("countryFieldWrap");
+    const countryTrigger = document.getElementById("countryTrigger");
+    const selectedFlagEl = document.getElementById("selectedFlag");
+    const selectedDialEl = document.getElementById("selectedDial");
+    const countryDropdown = document.getElementById("countryDropdown");
+    const countrySearch = document.getElementById("countrySearch");
+    const countryCount = document.getElementById("countryCount");
+    const countryList = document.getElementById("countryList");
+
+    const pairForm = document.getElementById("pairForm");
+    const phoneInput = document.getElementById("phoneInput");
+    const digitBadge = document.getElementById("digitBadge");
+    const generateBtn = document.getElementById("generateBtn");
+    const pairErrorLine = document.getElementById("pairErrorLine");
+    const pairOutput = document.getElementById("pairOutput");
+    const pairSkelBlock = document.getElementById("pairSkelBlock");
+    const pairLoadedBlock = document.getElementById("pairLoadedBlock");
+    const codeTiles = document.getElementById("codeTiles");
+    const copyCodeBtn = document.getElementById("copyCodeBtn");
+    const pairStatusText = document.getElementById("pairStatusText");
+
+    const qrFrame = document.getElementById("qrFrame");
+    const qrSkel = document.getElementById("qrSkel");
+    const qrImg = document.getElementById("qrImg");
+    const qrProgressFill = document.getElementById("qrProgressFill");
+    const qrMeta = document.getElementById("qrMeta");
+    const qrStatusLine = document.getElementById("qrStatusLine");
+    const qrPulse = document.getElementById("qrPulse");
+    const qrStatusText = document.getElementById("qrStatusText");
+    const qrRefreshBtn = document.getElementById("qrRefreshBtn");
+
+    const finalSessionId = document.getElementById("finalSessionId");
+    const copySessionBtn = document.getElementById("copySessionBtn");
+    const linkAnotherBtn = document.getElementById("linkAnotherBtn");
+
+    /* =================================================================
+       3. HYDRATE WHITE-LABEL CONFIG (BRAND_BADGE -> document.title) & STATS
+       ================================================================= */
+    async function hydrateConfigAndStats() {
+      fetch("/api/config")
+        .then((r) => r.json())
+        .then((c) => {
+          if (!c || !c.status) return;
+          // Use BRAND_BADGE as browser tab title (<title>), falling back to BRAND_NAME
+          const tabTitle = c.brandBadge || c.brandName || "WA Auth Bridge";
+          document.title = tabTitle;
+          if (c.brandName) document.getElementById("brand-name").textContent = c.brandName;
+          if (c.brandTagline) document.getElementById("brand-tagline").textContent = c.brandTagline;
+          if (c.footerText) document.getElementById("footer-text").textContent = c.footerText;
+          if (Number.isFinite(c.pairTimeoutMs) && c.pairTimeoutMs >= 30_000) {
+            configuredTimeoutMs = c.pairTimeoutMs;
+          }
+          if (c.repoUrl) {
+            const sep = document.getElementById("footer-repo-sep");
+            const link = document.getElementById("footer-repo-link");
+            link.href = c.repoUrl;
+            sep.style.display = "inline";
+            link.style.display = "inline";
+          }
+        })
+        .catch(() => {});
+
+      refreshStats();
+    }
+
+    function refreshStats() {
+      fetch("/api/stats")
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.status) {
+            document.getElementById("stat-total").textContent = Number(d.totalPaired || 0).toLocaleString();
+            document.getElementById("stat-live").textContent = Number(d.liveSessions || 0).toLocaleString();
+          } else {
+            document.getElementById("stat-total").textContent = "—";
+            document.getElementById("stat-live").textContent = "—";
+          }
+        })
+        .catch(() => {
+          document.getElementById("stat-total").textContent = "—";
+          document.getElementById("stat-live").textContent = "—";
+        });
+    }
+
+    /* =================================================================
+       4. CUSTOM SEARCHABLE COUNTRY DROPDOWN
+       ================================================================= */
+    function renderCountryList() {
+      countryList.innerHTML = "";
+      countryCount.textContent = String(filteredCountries.length);
+
+      if (filteredCountries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "country-empty";
+        empty.textContent = "No matching country found";
+        countryList.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filteredCountries.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "country-option";
+        btn.setAttribute("role", "option");
+        if (c.iso === selectedCountry.iso && c.dial === selectedCountry.dial) btn.classList.add("selected");
+        if (idx === highlightedIdx) btn.classList.add("highlighted");
+
+        const fl = document.createElement("span");
+        fl.className = "opt-flag";
+        fl.textContent = c.flag;
+
+        const nm = document.createElement("span");
+        nm.className = "opt-name";
+        nm.textContent = c.name;
+
+        const dl = document.createElement("span");
+        dl.className = "opt-dial";
+        dl.textContent = `+${c.dial}`;
+
+        btn.append(fl, nm, dl);
+        btn.addEventListener("click", () => selectCountry(c));
+        frag.appendChild(btn);
+      });
+      countryList.appendChild(frag);
+    }
+
+    function selectCountry(c) {
+      selectedCountry = c;
+      selectedFlagEl.textContent = c.flag;
+      selectedDialEl.textContent = `+${c.dial}`;
+      closeDropdown();
+      validatePhoneInput();
+      phoneInput.focus();
+    }
+
+    function openDropdown() {
+      countryDropdown.classList.add("open");
+      countryTrigger.setAttribute("aria-expanded", "true");
+      countrySearch.value = "";
+      filteredCountries = [...COUNTRIES];
+      highlightedIdx = filteredCountries.findIndex((c) => c.iso === selectedCountry.iso);
+      renderCountryList();
+      requestAnimationFrame(() => {
+        countrySearch.focus();
+        const selEl = countryList.querySelector(".country-option.selected");
+        if (selEl) selEl.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function closeDropdown() {
+      countryDropdown.classList.remove("open");
+      countryTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    countryTrigger.addEventListener("click", () => {
+      if (countryDropdown.classList.contains("open")) closeDropdown();
+      else openDropdown();
+    });
+
+    countrySearch.addEventListener("input", () => {
+      const q = countrySearch.value.trim().toLowerCase();
+      filteredCountries = q ? COUNTRIES.filter((c) => c.searchKey.includes(q)) : [...COUNTRIES];
+      highlightedIdx = filteredCountries.length ? 0 : -1;
+      renderCountryList();
+    });
+
+    countrySearch.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filteredCountries.length) {
+          highlightedIdx = (highlightedIdx + 1) % filteredCountries.length;
+          renderCountryList();
+          countryList.children[highlightedIdx]?.scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filteredCountries.length) {
+          highlightedIdx = (highlightedIdx - 1 + filteredCountries.length) % filteredCountries.length;
+          renderCountryList();
+          countryList.children[highlightedIdx]?.scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (highlightedIdx >= 0 && filteredCountries[highlightedIdx]) {
+          selectCountry(filteredCountries[highlightedIdx]);
+        }
+      } else if (e.key === "Escape") {
+        closeDropdown();
+        countryTrigger.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!countryFieldWrap.contains(e.target)) closeDropdown();
+    });
+
+    /* =================================================================
+       5. PHONE VALIDATION (STRICT 7+ LOCAL DIGITS GATE)
+       ================================================================= */
+    function getNormalizedLocalDigits() {
+      const maxLocal = Math.max(MIN_LOCAL_DIGITS, MAX_E164_DIGITS - selectedCountry.dial.length);
+      let digits = phoneInput.value.replace(/\D/g, "");
+      if (digits.length > maxLocal) digits = digits.slice(0, maxLocal);
+      if (phoneInput.value !== digits) phoneInput.value = digits;
+      return digits;
+    }
+
+    function validatePhoneInput() {
+      const local = getNormalizedLocalDigits();
+      const totalLen = selectedCountry.dial.length + local.length;
+      const isSafe = local.length >= MIN_LOCAL_DIGITS && totalLen <= MAX_E164_DIGITS;
+
+      digitBadge.textContent = isSafe ? `${local.length} ✓` : `${local.length}/7+`;
+      digitBadge.classList.toggle("ready", isSafe);
+
+      if (!pairBusy) {
+        generateBtn.disabled = !isSafe;
+      }
+      return isSafe;
+    }
+
+    phoneInput.addEventListener("input", () => {
+      pairErrorLine.style.display = "none";
+      validatePhoneInput();
+    });
+
+    phoneInput.addEventListener("paste", (e) => {
+      const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+      const rawDigits = pasted.replace(/\D/g, "");
+      if (rawDigits.length > 10 && rawDigits.startsWith(selectedCountry.dial)) {
+        e.preventDefault();
+        phoneInput.value = rawDigits.slice(selectedCountry.dial.length);
+        validatePhoneInput();
+      }
+    });
+
+    /* =================================================================
+       6. MODE SWITCHING (WITH GENTLE UPWARD MOTION + URL SYNC)
+       ================================================================= */
+    function setActiveView(targetView) {
+      [viewPair, viewQr, viewSuccess].forEach((v) => v.classList.remove("active"));
+      void targetView.offsetWidth;
+      targetView.classList.add("active");
+    }
+
+    function switchMode(mode, { updateUrl = true } = {}) {
+      currentMode = mode;
+      modeSwitch.setAttribute("data-mode", mode);
+      tabPair.setAttribute("aria-selected", String(mode === "pair"));
+      tabQr.setAttribute("aria-selected", String(mode === "qr"));
+
+      if (updateUrl && window.history?.replaceState) {
+        const nextPath = mode === "qr" ? "/qr" : "/pair";
+        if (window.location.pathname !== nextPath && (window.location.pathname === "/" || window.location.pathname === "/qr" || window.location.pathname === "/pair")) {
+          window.history.replaceState(null, "", nextPath);
+        }
+      }
+
+      if (mode === "pair") {
+        stopQrStream();
+        setActiveView(viewPair);
+      } else {
+        stopPairPoll();
+        setActiveView(viewQr);
+        startQrStream();
+      }
+    }
+
+    tabPair.addEventListener("click", () => switchMode("pair"));
+    tabQr.addEventListener("click", () => switchMode("qr"));
+
+    /* =================================================================
+       7. PAIR CODE FLOW (ALIGNED SHIMMER SKELETON -> 4+4 TILES -> POLLING)
+       ================================================================= */
+    function stopPairPoll() {
+      if (pairPollTimer) { clearInterval(pairPollTimer); pairPollTimer = null; }
+    }
+
+    function renderCodeTiles(rawCode) {
+      const clean = String(rawCode || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      codeTiles.innerHTML = "";
+      const chars = clean.padEnd(8, "•").slice(0, 8).split("");
+      chars.forEach((ch, idx) => {
+        if (idx === 4) {
+          const sep = document.createElement("span");
+          sep.className = "code-sep";
+          sep.textContent = "-";
+          codeTiles.appendChild(sep);
+        }
+        const tile = document.createElement("span");
+        tile.className = "code-tile";
+        tile.textContent = ch;
+        codeTiles.appendChild(tile);
+      });
+    }
+
+    function showPairSkeleton() {
+      pairErrorLine.style.display = "none";
+      pairOutput.classList.add("visible");
+      pairLoadedBlock.classList.remove("active");
+      pairSkelBlock.classList.add("active");
+    }
+
+    function showPairLoaded(code) {
+      currentPairCode = code;
+      renderCodeTiles(code);
+      pairSkelBlock.classList.remove("active");
+      pairLoadedBlock.classList.add("active");
+      pairStatusText.textContent = "Waiting for WhatsApp confirmation…";
+    }
+
+    pairForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!validatePhoneInput() || pairBusy) return;
+
+      stopPairPoll();
+      pairBusy = true;
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<span class="spinner"></span> Generating Code…';
+      showPairSkeleton();
+
+      const fullNumber = `${selectedCountry.dial}${getNormalizedLocalDigits()}`;
+
+      try {
+        const res = await fetch("/api/pair/code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number: fullNumber })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.status || !data.code) {
+          throw new Error(data.error || "Failed to generate pairing code.");
+        }
+
+        showPairLoaded(data.code);
+        pairBusy = false;
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate New Code";
+
+        if (data.token) {
+          pairPollTimer = setInterval(async () => {
+            try {
+              const sRes = await fetch(`/api/pair/status/${encodeURIComponent(data.token)}`);
+              const sData = await sRes.json();
+              if (!sData || !sData.status) return;
+              if (sData.status === "connecting" || sData.status === "saving") {
+                pairStatusText.textContent = "Handshaking & saving session…";
+              } else if (sData.status === "paired" && sData.sessionId) {
+                stopPairPoll();
+                showPairedSuccess(sData.sessionId, sData.stats);
+              } else if (["failed", "expired", "cancelled"].includes(sData.status)) {
+                stopPairPoll();
+                pairOutput.classList.remove("visible");
+                pairErrorLine.textContent = sData.error || "Pairing session expired. Please try again.";
+                pairErrorLine.style.display = "flex";
+              }
+            } catch {}
+          }, 2500);
+        }
+      } catch (err) {
+        pairBusy = false;
+        pairOutput.classList.remove("visible");
+        pairErrorLine.textContent = err.message || "Unable to reach pairing server.";
+        pairErrorLine.style.display = "flex";
+        generateBtn.textContent = "Generate Pair Code";
+        validatePhoneInput();
+      }
+    });
+
+    async function copyPairCode() {
+      if (!currentPairCode) return;
+      try {
+        await navigator.clipboard.writeText(currentPairCode);
+        copyCodeBtn.textContent = "✓ Copied";
+        setTimeout(() => {
+          copyCodeBtn.innerHTML =
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Tap to copy';
+        }, 1600);
+      } catch {}
+    }
+
+    copyCodeBtn.addEventListener("click", copyPairCode);
+    codeTiles.addEventListener("click", copyPairCode);
+
+    /* =================================================================
+       8. QR SCANNER — SYNCED 20s PROGRESS BAR + HIGHLIGHTED 20s TIMER
+       ================================================================= */
+    function formatClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function stopQrStream() {
+      if (qrEventSource) { qrEventSource.close(); qrEventSource = null; }
+      if (qrAnimFrame) { cancelAnimationFrame(qrAnimFrame); qrAnimFrame = null; }
+    }
+
+    function setQrLoadingState(statusMsg) {
+      qrHasImage = false;
+      qrFrame.classList.add("loading");
+      qrSkel.style.display = "block";
+      qrImg.style.display = "none";
+      qrProgressFill.style.transform = "scaleX(1)";
+      qrMeta.innerHTML = '<span class="skel" style="width:180px;height:13px;"></span>';
+      qrStatusLine.className = "status-line";
+      qrPulse.style.display = "inline-block";
+      qrStatusText.textContent = statusMsg || "Generating live QR code…";
+    }
+
+    function showQrImage(dataUrl) {
+      qrHasImage = true;
+      qrImg.src = dataUrl;
+      qrImg.style.display = "block";
+      qrSkel.style.display = "none";
+      qrFrame.classList.remove("loading");
+      qrCycleStart = performance.now();
+      qrStatusLine.className = "status-line";
+      qrPulse.style.display = "inline-block";
+      qrStatusText.textContent = "Scan with WhatsApp → Linked Devices";
+    }
+
+    function runQrProgressLoop() {
+      const tick = (now) => {
+        const sessionLeftMs = Math.max(0, qrSessionExpiry - Date.now());
+        if (qrHasImage) {
+          const cycleElapsed = now - qrCycleStart;
+          const effectiveCycle = Math.min(QR_ROTATE_MS, Math.max(1000, sessionLeftMs + cycleElapsed));
+          const ratio = Math.max(0, 1 - cycleElapsed / effectiveCycle);
+          qrProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+          const qrLeftSec = Math.max(0, Math.ceil((effectiveCycle - cycleElapsed) / 1000));
+          qrMeta.innerHTML =
+            `<span class="qr-meta-dim">Refreshing QR in</span> ` +
+            `<span class="qr-timer-highlight">${qrLeftSec}s</span> ` +
+            `<span class="qr-meta-dim">• Session ${formatClock(sessionLeftMs / 1000)} left</span>`;
+        }
+
+        if (sessionLeftMs > 0) {
+          qrAnimFrame = requestAnimationFrame(tick);
+        } else {
+          qrProgressFill.style.transform = "scaleX(0)";
+        }
+      };
+      if (qrAnimFrame) cancelAnimationFrame(qrAnimFrame);
+      qrAnimFrame = requestAnimationFrame(tick);
+    }
+
+    function startQrStream() {
+      stopQrStream();
+      setQrLoadingState("Connecting to WhatsApp…");
+      qrSessionExpiry = Date.now() + configuredTimeoutMs;
+      runQrProgressLoop();
+
+      qrEventSource = new EventSource("/api/pair/qr");
+
+      qrEventSource.addEventListener("init", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d.expiresAt) qrSessionExpiry = d.expiresAt;
+        } catch {}
+      });
+
+      qrEventSource.addEventListener("qr", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d.expiresAt) qrSessionExpiry = d.expiresAt;
+          if (d.dataUrl) showQrImage(d.dataUrl);
+        } catch {}
+      });
+
+      qrEventSource.addEventListener("connecting", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          qrStatusText.textContent = d.message || "Completing WhatsApp handshake…";
+        } catch {}
+      });
+
+      qrEventSource.addEventListener("paired", (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          stopQrStream();
+          showPairedSuccess(d.sessionId, d.stats);
+        } catch {}
+      });
+
+      qrEventSource.addEventListener("expired", (e) => {
+        let msg = "QR expired. Tap Refresh QR to generate a new one.";
+        try { msg = JSON.parse(e.data).message || msg; } catch {}
+        stopQrStream();
+        qrProgressFill.style.transform = "scaleX(0)";
+        qrStatusLine.className = "status-line err";
+        qrPulse.style.display = "none";
+        qrStatusText.textContent = msg;
+      });
+
+      qrEventSource.addEventListener("error", (e) => {
+        let msg = "Connection lost or server busy. Tap Refresh QR to retry.";
+        if (e.data) {
+          try { msg = JSON.parse(e.data).message || msg; } catch {}
+        }
+        stopQrStream();
+        qrStatusLine.className = "status-line err";
+        qrPulse.style.display = "none";
+        qrStatusText.textContent = msg;
+      });
+    }
+
+    qrRefreshBtn.addEventListener("click", startQrStream);
+
+    /* =================================================================
+       9. PAIRED SUCCESS VIEW
+       ================================================================= */
+    function showPairedSuccess(sessionId, stats) {
+      stopPairPoll();
+      stopQrStream();
+      finalSessionId.textContent = sessionId;
+      if (stats) {
+        if (stats.totalPaired !== undefined) {
+          document.getElementById("stat-total").textContent = Number(stats.totalPaired).toLocaleString();
+        }
+        if (stats.liveSessions !== undefined) {
+          document.getElementById("stat-live").textContent = Number(stats.liveSessions).toLocaleString();
+        }
+      } else {
+        refreshStats();
+      }
+      setActiveView(viewSuccess);
+    }
+
+    async function copyFinalSession() {
+      const val = finalSessionId.textContent.trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        copySessionBtn.textContent = "✓ Session ID Copied";
+        setTimeout(() => { copySessionBtn.textContent = "Copy Session ID"; }, 1800);
+      } catch {}
+    }
+
+    copySessionBtn.addEventListener("click", copyFinalSession);
+    finalSessionId.addEventListener("click", copyFinalSession);
+
+    linkAnotherBtn.addEventListener("click", () => {
+      pairOutput.classList.remove("visible");
+      pairErrorLine.style.display = "none";
+      generateBtn.textContent = "Generate Pair Code";
+      validatePhoneInput();
+      switchMode(currentMode, { updateUrl: false });
+    });
+
+    /* =================================================================
+       10. BOOT
+       ================================================================= */
+    renderCountryList();
+    validatePhoneInput();
+    hydrateConfigAndStats();
+
+    // Auto-select QR tab if user visited /qr directly
+    if (window.location.pathname === "/qr") {
+      switchMode("qr", { updateUrl: false });
+    }
+  </script>
+</body>
+</html>
