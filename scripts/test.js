@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import { getPublicUiConfig } from "../config.js";
+import {
+  buildPublicSessionId,
+  formatCount,
+  makeId,
+  parsePublicSessionId,
+  sanitizePhoneNumber,
+} from "../lib/id.js";
+import { createRateLimiter } from "../lib/middleware.js";
+import { buildPostPairMessages, normalizeDeviceJid } from "../lib/pairing-engine.js";
+import { reconcileCounterSingletons, savePairedSession } from "../db/sessionModel.js";
+
+let passed = 0;
+async function test(name, fn) {
+  await fn();
+  passed++;
+  console.log(`  [PASS] ${name}`);
+}
+
+console.log("Running wa-auth-bridge unit tests...");
+
+await test("makeId, buildPublicSessionId & parsePublicSessionId support custom and multi-prefix tags", async () => {
+  const raw = makeId(20);
+  assert.equal(raw.length, 20);
+  assert.match(raw, /^[A-Za-z0-9]{20}$/);
+
+  const pubDefault = buildPublicSessionId(raw, "_WA_AUTH_");
+  assert.ok(pubDefault.includes("_WA_AUTH_"));
+  const parsedDefault = parsePublicSessionId(pubDefault, ["_WA_AUTH_", "_LEGACY_TAG_"]);
+  assert.equal(parsedDefault.valid, true);
+  assert.equal(parsedDefault.rawId, raw);
+  assert.equal(parsedDefault.matchedTag, "_WA_AUTH_");
+
+  const pubLegacy = buildPublicSessionId(raw, "_LEGACY_TAG_");
+  const parsedLegacy = parsePublicSessionId(pubLegacy, ["_WA_AUTH_", "_LEGACY_TAG_"]);
+  assert.equal(parsedLegacy.valid, true);
+  assert.equal(parsedLegacy.rawId, raw);
+  assert.equal(parsedLegacy.matchedTag, "_LEGACY_TAG_");
+
+  assert.equal(parsePublicSessionId("invalid_id_no_tag", ["_WA_AUTH_"]).valid, false);
+  assert.equal(sanitizePhoneNumber("+91 98765-43210"), "919876543210");
+  assert.equal(sanitizePhoneNumber("123"), null);
+});
+
+await test("getPublicUiConfig exposes clean white-label defaults", async () => {
+  const cfg = getPublicUiConfig();
+  assert.ok(typeof cfg.brandName === "string" && cfg.brandName.length > 0);
+  assert.ok(typeof cfg.footerText === "string" && cfg.footerText.length > 0);
+  assert.ok(Number.isFinite(cfg.sessionTtlDays) && cfg.sessionTtlDays >= 1);
+});
+
+await test("savePairedSession counts atomically once per unique SessionID (fixes +1 & duplicate-open bugs)", async () => {
+  const sessions = new Map();
+  let totalCount = 10;
+
+  const MockSession = {
+    async findOneAndUpdate(filter, update) {
+      const id = filter.SessionID;
+      const existed = sessions.has(id);
+      if (!existed) {
+        sessions.set(id, { ...update.$setOnInsert, ...update.$set });
+      } else {
+        sessions.set(id, { ...sessions.get(id), ...update.$set });
+      }
+      return {
+        value: sessions.get(id),
+        lastErrorObject: { upserted: existed ? null : id },
+      };
+    },
+    async countDocuments() {
+      return sessions.size;
+    },
+  };
+
+  const MockTotal = {
+    findOneAndUpdate(_filter, update) {
+      totalCount += update.$inc?.count || 0;
+      return { lean: async () => ({ count: totalCount }) };
+    },
+    findOne() {
+      return { sort: () => ({ lean: async () => ({ count: totalCount }) }) };
+    },
+  };
+
+  const MockLive = {
+    findOneAndUpdate() {
+      return { catch: () => Promise.resolve() };
+    },
+  };
+
+  const creds = JSON.stringify({ noiseKey: { private: "x" } });
+
+  const r1 = await savePairedSession("sess_abc12345", creds, {
+    SessionModel: MockSession,
+    TotalModel: MockTotal,
+    LiveModel: MockLive,
+  });
+  assert.equal(r1.inserted, true);
+  assert.equal(r1.totalPaired, 11);
+  assert.equal(r1.liveSessions, 1);
+
+  // Duplicate open event for same SessionID must NOT increment TotalSessions again
+  const r1Dup = await savePairedSession("sess_abc12345", creds, {
+    SessionModel: MockSession,
+    TotalModel: MockTotal,
+    LiveModel: MockLive,
+  });
+  assert.equal(r1Dup.inserted, false);
+  assert.equal(r1Dup.totalPaired, 11);
+  assert.equal(r1Dup.liveSessions, 1);
+
+  const r2 = await savePairedSession("sess_def67890", creds, {
+    SessionModel: MockSession,
+    TotalModel: MockTotal,
+    LiveModel: MockLive,
+  });
+  assert.equal(r2.inserted, true);
+  assert.equal(r2.totalPaired, 12);
+  assert.equal(r2.liveSessions, 2);
+});
+
+await test("reconcileCounterSingletons merges duplicate legacy TotalSessions documents", async () => {
+  let totalDocs = [
+    { _id: "1", count: 42 },
+    { _id: "2", count: 8 },
+  ];
+  let liveDocs = [{ _id: "a", count: 999 }];
+
+  const MockTotal = {
+    find() { return { sort: () => ({ lean: async () => [...totalDocs] }) }; },
+    findOne() { return { sort: () => ({ lean: async () => totalDocs[0] }) }; },
+    async updateOne(filter, update) {
+      totalDocs = totalDocs.map((d) => (d._id === filter._id ? { ...d, ...update.$set } : d));
+    },
+    async deleteMany(filter) {
+      const del = new Set(filter._id.$in);
+      totalDocs = totalDocs.filter((d) => !del.has(d._id));
+    },
+  };
+  const MockLive = {
+    find() { return { sort: () => ({ lean: async () => [...liveDocs] }) }; },
+    async updateOne(filter, update) {
+      liveDocs = liveDocs.map((d) => (d._id === filter._id ? { ...d, ...update.$set } : d));
+    },
+    async deleteMany() {},
+  };
+  const MockSession = {
+    async countDocuments() { return 5; },
+  };
+
+  const res = await reconcileCounterSingletons({
+    TotalModel: MockTotal,
+    LiveModel: MockLive,
+    SessionModel: MockSession,
+  });
+  assert.equal(totalDocs.length, 1);
+  assert.equal(res.totalPaired, 50);
+  assert.equal(res.liveSessions, 5);
+  assert.equal(liveDocs[0].count, 5);
+});
+
+await test("buildPostPairMessages outputs strictly 2 clean text messages with exact counts and zero ads", async () => {
+  const { message1, message2 } = buildPostPairMessages(
+    "ab12_WA_AUTH_cd34",
+    { totalPaired: 1250, liveSessions: 48 },
+    { brandName: "WA Auth Bridge", ttlDays: 15 },
+  );
+  assert.equal(message1, "ab12_WA_AUTH_cd34");
+  assert.ok(message2.includes("1,250"));
+  assert.ok(message2.includes("48"));
+  assert.ok(message2.includes("15 days"));
+  assert.equal(normalizeDeviceJid("919876543210:42@s.whatsapp.net"), "919876543210@s.whatsapp.net");
+  assert.equal(formatCount(1250), "1,250");
+});
+
+await test("createRateLimiter blocks excess requests per IP with HTTP 429", async () => {
+  const mw = createRateLimiter({ windowMs: 60_000, max: 2, label: "test" });
+  const req = { headers: {}, ip: "1.2.3.4" };
+  let blockedStatus = null;
+  let nextCount = 0;
+
+  const makeRes = () => ({
+    setHeader() {},
+    status(c) {
+      blockedStatus = c;
+      return { json() {} };
+    },
+  });
+
+  mw(req, makeRes(), () => { nextCount++; });
+  mw(req, makeRes(), () => { nextCount++; });
+  mw(req, makeRes(), () => { nextCount++; });
+
+  assert.equal(nextCount, 2);
+  assert.equal(blockedStatus, 429);
+});
+
+console.log(`\nALL ${passed} wa-auth-bridge unit tests passed.`);

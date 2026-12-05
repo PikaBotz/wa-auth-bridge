@@ -1,0 +1,35 @@
+{
+  "name": "wa-auth-bridge",
+  "version": "1.0.0",
+  "description": "Self-hosted WhatsApp QR Code & Phone Pairing Code session server with MongoDB TTL storage, live SSE streaming, and CORS-ready REST APIs.",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0 <26.0.0"
+  },
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "qr-code",
+    "pairing-code",
+    "session-server",
+    "whatsapp-bot",
+    "mongodb",
+    "express"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "check": "node -e \"import('node:fs').then(async fs=>{const cp=await import('node:child_process');const p=await import('node:path');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['node_modules','.git','temp'].includes(e.name)?[]:e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);for(const f of walk('.'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});})\"",
+    "test": "node scripts/test.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
+  },
+  "license": "MIT"
+}
