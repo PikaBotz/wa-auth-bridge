@@ -4,7 +4,7 @@
 
 * **`index.js`** — Express server bootstrap: prefers IPv4 DNS, attaches security headers, configurable CORS, JSON body cap (`16kb`), `/health`, `/api/pair`, `/api/stats`, `/api/config`, `/getsession` (plus optional `SESSION_FETCH_ALIAS`), legacy `/qr-code` & `/code`, standalone white-labeled pages (`/`, `/qr`, `/pair`, `/404`), and graceful `SIGINT`/`SIGTERM` shutdown.
 * **`config.js`** — 100% environment-driven configuration (`MONGODB_URL` has zero hardcoded fallback; all UI text, session tags, CORS origins, and container limits are configurable via `.env`).
-* **`db/sessionModel.js`** — Mongoose schemas (`Session`, `TotalSessions`, `LiveSessions`) and atomic counter helpers:
+* **`db/sessionModel.js`** — Mongoose schemas (`Session`, `TotalSessions`, `LiveSessions`) isolated inside dedicated database `MONGODB_DB_NAME` (default `wa-auth-bridge`) with atomic counter helpers:
   * `Session.SessionID` enforces a `unique: true` index; `lastFetched` carries a MongoDB TTL index (`SESSION_TTL_DAYS`, default `15` days).
   * `reconcileCounterSingletons()` runs on boot to merge any legacy duplicate counter documents into a single canonical counter.
   * `savePairedSession()` uses an atomic `$setOnInsert` upsert and increments `TotalSessions` only when `lastErrorObject.upserted` is truthy (preventing double-counting on duplicate Baileys `open` events and eliminating `+1` off-by-one display drift).

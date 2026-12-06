@@ -78,6 +78,9 @@ export const UI_VERSION = UI_RESOLUTION.active;
 
 export const PORT = parseIntClamped(process.env.PORT, 8000, 1, 65535);
 export const MONGODB_URL = String(process.env.MONGODB_URL || "").trim();
+// Isolated MongoDB database container so session data stays separated from other cluster databases
+const rawDbName = String(process.env.MONGODB_DB_NAME || "wa-auth-bridge").trim();
+export const MONGODB_DB_NAME = /^[A-Za-z0-9_-]{1,63}$/.test(rawDbName) ? rawDbName : "wa-auth-bridge";
 
 export const BRAND_NAME = String(process.env.BRAND_NAME || "WA Auth Bridge").trim();
 export const BRAND_BADGE = String(process.env.BRAND_BADGE || "WhatsApp Session Server").trim();

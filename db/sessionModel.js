@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { MONGODB_URL, SESSION_TTL_SECONDS } from "../config.js";
+import { MONGODB_DB_NAME, MONGODB_URL, SESSION_TTL_SECONDS } from "../config.js";
 import { log } from "../lib/logger.js";
 
 const sessionSchema = new mongoose.Schema(
@@ -105,12 +105,16 @@ export async function connectDatabase() {
   }
 
   await mongoose.connect(MONGODB_URL, {
+    dbName: MONGODB_DB_NAME,
     serverSelectionTimeoutMS: 8_000,
     maxPoolSize: 10,
   });
 
   const stats = await reconcileCounterSingletons();
-  log.info(`MongoDB connected (Total connected: ${stats.totalPaired}, Active sessions: ${stats.liveSessions}).`, "DB");
+  log.info(
+    `MongoDB connected [db: ${MONGODB_DB_NAME}] (Total connected: ${stats.totalPaired}, Active sessions: ${stats.liveSessions}).`,
+    "DB",
+  );
   return stats;
 }
 

@@ -38,6 +38,7 @@ Open **`http://localhost:8000`** in your browser:
 | Variable | Required | Default | Description |
 | --- | :---: | --- | --- |
 | `MONGODB_URL` | **Yes** | — | MongoDB Atlas / self-hosted URI (never commit real credentials) |
+| `MONGODB_DB_NAME` | No | `wa-auth-bridge` | Dedicated MongoDB database name isolating session collections from other cluster data |
 | `PORT` | No | `8000` | HTTP port (`0.0.0.0:$PORT`) |
 | `BRAND_NAME` | No | `WA Auth Bridge` | Display name in UI titles, `/health`, and WhatsApp message |
 | `UI_VERSION` | No | `v1` | Active UI theme under `public/<version>/` (falls back to `v1` with a terminal warning if unavailable) |

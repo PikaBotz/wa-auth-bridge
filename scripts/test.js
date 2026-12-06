@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AVAILABLE_UI_VERSIONS, getPublicUiConfig, resolveUiVersion } from "../config.js";
+import { AVAILABLE_UI_VERSIONS, MONGODB_DB_NAME, getPublicUiConfig, resolveUiVersion } from "../config.js";
 import {
   buildPublicSessionId,
   formatCount,
@@ -206,7 +206,10 @@ await test("createRateLimiter blocks excess requests per IP with HTTP 429", asyn
 await test("resolveUiVersion selects v1 and falls back cleanly with terminal warning for unavailable versions", async () => {
   const __dir = path.dirname(fileURLToPath(import.meta.url));
   const pkg = JSON.parse(fs.readFileSync(path.join(__dir, "..", "package.json"), "utf8"));
-  assert.equal(pkg.version, "1.0.2");
+  assert.equal(pkg.version, "1.0.3");
+  assert.equal(MONGODB_DB_NAME, "wa-auth-bridge");
+  const smSrc = fs.readFileSync(path.join(__dir, "..", "db", "sessionModel.js"), "utf8");
+  assert.ok(smSrc.includes("dbName: MONGODB_DB_NAME"), "mongoose.connect must isolate sessions in MONGODB_DB_NAME");
   assert.deepEqual([...AVAILABLE_UI_VERSIONS], ["v1"]);
   assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "index.html")), true);
   assert.equal(fs.existsSync(path.join(__dir, "..", "public", "v1", "404.html")), true);

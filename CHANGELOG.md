@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.3] - 2026-12-06
+
+### Added
+- **Isolated MongoDB Database (`MONGODB_DB_NAME`, `config.js`, `db/sessionModel.js`):** Automatically targets the dedicated **`wa-auth-bridge`** MongoDB database via Mongoose's `dbName` option (overridable via `MONGODB_DB_NAME`) so WhatsApp session collections stay cleanly isolated from unrelated databases on the same cluster.
+- **Database Name Boot Log (`db/sessionModel.js`):** Prints the active database container (`MongoDB connected [db: wa-auth-bridge]`) on startup alongside accurate session counts.
+
+---
+
 ## [1.0.2] - 2026-12-06
 
 ### Added
