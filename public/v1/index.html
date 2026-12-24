@@ -990,6 +990,124 @@
     }
     .skel-qr { width: 100%; height: 100%; border-radius: 10px; }
 
+    /* Top-Right Privacy & Data Transparency Pill (with gentle periodic sheen) */
+    .privacy-pill {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: clamp(14px, 4vw, 24px);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(17, 22, 26, 0.88), rgba(8, 127, 140, 0.22));
+      border: 1px solid rgba(90, 170, 149, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      line-height: 1;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .privacy-pill::after {
+      content: "";
+      position: absolute;
+      inset: -40% 0;
+      width: 58%;
+      background: linear-gradient(
+        108deg,
+        transparent 15%,
+        rgba(90, 170, 149, 0.14) 38%,
+        rgba(255, 255, 255, 0.34) 50%,
+        rgba(90, 170, 149, 0.14) 62%,
+        transparent 85%
+      );
+      transform: translateX(-160%) skewX(-18deg);
+      animation: privacyShine 3.6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes privacyShine {
+      0%, 52% {
+        transform: translateX(-160%) skewX(-18deg);
+        opacity: 0;
+      }
+      58% {
+        opacity: 1;
+      }
+      88% {
+        transform: translateX(300%) skewX(-18deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(300%) skewX(-18deg);
+        opacity: 0;
+      }
+    }
+
+    .privacy-pill > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .privacy-pill svg {
+      width: 13px;
+      height: 13px;
+      color: var(--mint);
+      flex-shrink: 0;
+    }
+
+    .privacy-pill .privacy-chev {
+      width: 11px;
+      height: 11px;
+      color: var(--muted);
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .privacy-pill:hover {
+      color: #FFFFFF;
+      border-color: rgba(90, 170, 149, 0.62);
+      background: linear-gradient(135deg, rgba(22, 29, 34, 0.94), rgba(8, 127, 140, 0.34));
+      box-shadow: 0 8px 22px rgba(8, 127, 140, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .privacy-pill:hover .privacy-chev {
+      color: var(--mint);
+      transform: translateX(2px);
+    }
+
+    .privacy-pill:active {
+      transform: scale(0.96);
+    }
+
+    .privacy-pill:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 420px), (max-height: 620px) {
+      .privacy-pill {
+        top: max(10px, env(safe-area-inset-top));
+        right: 12px;
+        padding: 6px 10px;
+        font-size: 0.72rem;
+        gap: 5px;
+      }
+      .privacy-pill svg { width: 12px; height: 12px; }
+      .privacy-pill .privacy-chev { width: 10px; height: 10px; }
+    }
+
     /* Footer — Clean Text Only (No Dividing Line, No Repository Link) */
     .app-footer {
       width: 100%;
@@ -1062,6 +1180,23 @@
   </style>
 </head>
 <body>
+  <a
+    class="privacy-pill"
+    id="privacyPill"
+    href="/privacy"
+    aria-label="Privacy policy, data storage and usage details"
+    title="Privacy Policy & Data Usage"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+    <span>Privacy</span>
+    <svg class="privacy-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </a>
+
   <div class="app-shell">
     <main class="center-stage">
       <!-- Brand Header -->

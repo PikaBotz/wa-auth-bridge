@@ -13,7 +13,7 @@ import {
   maskSessionIdForLog,
   sanitizePhoneNumber,
 } from "../lib/id.js";
-import { escapeHtml, renderUiHtml } from "../lib/html.js";
+import { escapeHtml, renderPrivacyHtml, renderUiHtml } from "../lib/html.js";
 import { createRateLimiter, isSseRequest, sendSseError } from "../lib/middleware.js";
 import { buildPostPairMessages, normalizeDeviceJid } from "../lib/pairing-engine.js";
 import { reconcileCounterSingletons, savePairedSession } from "../db/sessionModel.js";
@@ -285,6 +285,54 @@ await test("v1.0.2 log masking, SSE error helper & v1 UI invariants (odometer, s
   assert.ok(rendered.includes("window.__WA_BRIDGE_CONFIG__="));
   assert.ok(!rendered.includes("My Bot <Pro>"), "Raw unescaped HTML must never appear in rendered output");
   assert.equal(escapeHtml(`<script>"&'</script>`), "&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;");
+});
+
+await test("Privacy & Data Transparency page (/privacy), shiny top-right pill, disclaimer & sensitive-info redaction", async () => {
+  const __dir = path.dirname(fileURLToPath(import.meta.url));
+  const indexHtml = fs.readFileSync(path.join(__dir, "..", "public", "v1", "index.html"), "utf8");
+  const privacyPath = path.join(__dir, "..", "public", "v1", "privacy.html");
+  const serverSrc = fs.readFileSync(path.join(__dir, "..", "index.js"), "utf8");
+  const cfg = getPublicUiConfig();
+
+  assert.equal(fs.existsSync(privacyPath), true, "public/v1/privacy.html must exist");
+  assert.ok(indexHtml.includes('id="privacyPill"') && indexHtml.includes('href="/privacy"'), "index.html must include top-right privacy pill linking to /privacy");
+  assert.ok(indexHtml.includes("@keyframes privacyShine"), "index.html must animate shiny strip on privacy pill");
+  assert.ok(serverSrc.includes('app.get("/privacy", servePrivacy)'), "index.js must serve /privacy");
+  assert.ok(serverSrc.includes('app.get("/privacy-policy", servePrivacy)'), "index.js must serve /privacy-policy alias");
+
+  // Ensure public UI config does not expose internal rate-limit or logging settings
+  assert.equal("rateLimitWindowMs" in cfg, false);
+  assert.equal("rateLimitMaxPair" in cfg, false);
+  assert.equal("rateLimitMaxFetch" in cfg, false);
+  assert.equal("logMaskSensitive" in cfg, false);
+
+  const rawPrivacy = fs.readFileSync(privacyPath, "utf8");
+  const renderedPrivacy = renderPrivacyHtml(rawPrivacy, {
+    brandName: "Test <Bridge>",
+    brandBadge: "Test Session Tab",
+    footerText: "Powered by Test & Co",
+    sessionTtlDays: 21,
+    pairTimeoutMs: 75_000,
+    browserName: "Firefox",
+    sessionTag: "_CUSTOM_",
+  });
+
+  assert.ok(renderedPrivacy.includes("<title>Privacy &amp; Usage — Test Session Tab</title>"));
+  assert.ok(renderedPrivacy.includes("How Test &lt;Bridge&gt; Handles Your Data"));
+  assert.ok(renderedPrivacy.includes("21 days"));
+  assert.ok(renderedPrivacy.includes("75s"));
+  assert.ok(renderedPrivacy.includes("Ubuntu (Firefox)"));
+  assert.ok(renderedPrivacy.includes("_CUSTOM_"));
+  assert.ok(renderedPrivacy.includes("Powered by Test &amp; Co"));
+  assert.ok(renderedPrivacy.includes("not affiliated with, endorsed by, connected to, or supported by WhatsApp"));
+  assert.ok(renderedPrivacy.includes("entirely at your own risk"));
+  assert.ok(renderedPrivacy.includes("not responsible or liable"));
+  assert.ok(renderedPrivacy.includes("account suspension"));
+  assert.ok(!renderedPrivacy.includes("{{"), "All template placeholders must be resolved");
+  assert.ok(!renderedPrivacy.includes("Test <Bridge>"), "HTML must be escaped");
+  assert.ok(!renderedPrivacy.includes("MONGODB_URL"), "Sensitive database URI must never appear in privacy HTML");
+  assert.ok(!/rate[\s-]*limit/i.test(renderedPrivacy), "Privacy page must not expose rate-limit internals");
+  assert.ok(!/LOG_MASK_SENSITIVE|stdout|stderr/i.test(renderedPrivacy), "Privacy page must not expose server log behavior");
 });
 
 console.log(`\nALL ${passed} wa-auth-bridge unit tests passed.`);

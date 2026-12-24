@@ -18,7 +18,7 @@ import {
   getPublicUiConfig,
 } from "./config.js";
 import { connectDatabase, isDbConnected } from "./db/sessionModel.js";
-import { renderUiHtml } from "./lib/html.js";
+import { renderPrivacyHtml, renderUiHtml } from "./lib/html.js";
 import { log } from "./lib/logger.js";
 import { corsMiddleware, securityHeaders } from "./lib/middleware.js";
 import {
@@ -46,8 +46,13 @@ const activeUiDir = fs.existsSync(path.join(candidateUiDir, "index.html"))
   : path.join(PUBLIC_DIR, DEFAULT_UI_VERSION);
 
 // Pre-render the active UI HTML once at boot with `.env` branding so first paint never flickers
+const publicUiConfig = getPublicUiConfig();
 const rawIndexTemplate = fs.readFileSync(path.join(activeUiDir, "index.html"), "utf8");
-const renderedIndexHtml = renderUiHtml(rawIndexTemplate, getPublicUiConfig());
+const renderedIndexHtml = renderUiHtml(rawIndexTemplate, publicUiConfig);
+const privacyFilePath = path.join(activeUiDir, "privacy.html");
+const renderedPrivacyHtml = fs.existsSync(privacyFilePath)
+  ? renderPrivacyHtml(fs.readFileSync(privacyFilePath, "utf8"), publicUiConfig)
+  : null;
 
 const app = express();
 app.disable("x-powered-by");
@@ -97,6 +102,18 @@ const serveSpa = (_req, res) => {
 app.get("/", serveSpa);
 app.get("/pair", serveSpa);
 app.get("/qr", serveSpa);
+
+// Privacy Policy, Data Lifecycle & Usage Transparency page
+const servePrivacy = (_req, res) => {
+  if (!renderedPrivacyHtml) {
+    return res.status(404).sendFile(path.join(activeUiDir, "404.html"));
+  }
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  return res.status(200).send(renderedPrivacyHtml);
+};
+app.get("/privacy", servePrivacy);
+app.get("/privacy-policy", servePrivacy);
 
 // 404 fallback
 app.use((req, res) => {

@@ -125,5 +125,7 @@ export function getPublicUiConfig() {
     repoUrl: REPO_URL || null,
     sessionTtlDays: SESSION_TTL_DAYS,
     pairTimeoutMs: PAIR_TIMEOUT_MS,
+    browserName: BROWSER_NAME,
+    sessionTag: SESSION_NAME,
   };
 }

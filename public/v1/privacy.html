@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{{TAB_TITLE}}</title>
+  <meta name="description" content="Privacy policy, usage guide, storage architecture, automatic TTL expiration details, and non-affiliation disclaimer for {{BRAND_NAME}}." />
+  <meta name="theme-color" content="#0A0A0B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Triple Palette: #0A0A0B | #087F8C | #5AAA95 */
+      --bg: #0A0A0B;
+      --surface: #111417;
+      --surface-2: #161B1F;
+      --border: rgba(90, 170, 149, 0.16);
+      --border-strong: rgba(90, 170, 149, 0.38);
+      --teal: #087F8C;
+      --mint: #5AAA95;
+      --text: #F2F5F7;
+      --muted: #8B979D;
+      --muted-dim: #5D696F;
+      --err: #F06A6A;
+      --err-bg: rgba(240, 106, 106, 0.08);
+      --err-border: rgba(240, 106, 106, 0.3);
+      --warn: #E8B85A;
+      --warn-bg: rgba(232, 184, 90, 0.09);
+      --warn-border: rgba(232, 184, 90, 0.3);
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-pill: 999px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background-color: var(--bg);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      position: relative;
+      background-image:
+        radial-gradient(62% 40% at 50% 0%, rgba(8, 127, 140, 0.17) 0%, rgba(8, 127, 140, 0.04) 48%, transparent 76%),
+        radial-gradient(45% 36% at 88% 92%, rgba(90, 170, 149, 0.08) 0%, transparent 72%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(90, 170, 149, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(90, 170, 149, 0.024) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 35%, transparent 100%);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--mint);
+      word-break: break-word;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(10, 10, 11, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        clamp(16px, 4vw, 24px)
+        12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+
+    .back-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .back-pill:active { transform: scale(0.97); }
+    .back-pill svg { width: 14px; height: 14px; color: var(--mint); }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(90, 170, 149, 0.1);
+      border: 1px solid rgba(90, 170, 149, 0.28);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--mint);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+    }
+
+    /* Main Content Container */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 44px) clamp(16px, 4vw, 24px) max(36px, env(safe-area-inset-bottom));
+    }
+
+    /* Hero */
+    .hero { margin-bottom: 26px; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 127, 140, 0.16);
+      border: 1px solid rgba(90, 170, 149, 0.3);
+      color: var(--mint);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 4.5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 660px;
+    }
+
+    /* Quick Jump Chips */
+    .toc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toc-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.16s, border-color 0.16s, background 0.16s;
+    }
+
+    .toc-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    /* At-a-Glance Summary Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-dim);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--mint);
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Section Cards */
+    .doc-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 3vw, 26px);
+      margin-bottom: 18px;
+      scroll-margin-top: 72px;
+    }
+
+    .doc-section.is-disclaimer {
+      border-color: var(--err-border);
+      background: linear-gradient(180deg, rgba(240, 106, 106, 0.06), var(--surface) 45%);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(8, 127, 140, 0.16);
+      border: 1px solid rgba(90, 170, 149, 0.28);
+      color: var(--mint);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .section-icon.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .section-icon svg { width: 16px; height: 16px; }
+
+    .doc-section h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-intro {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Save vs Don't Save Split Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .split-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .split-box.is-saved { border-color: rgba(90, 170, 149, 0.34); }
+    .split-box.is-not-saved { border-color: var(--err-border); }
+
+    .split-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .split-box.is-saved .split-title { color: var(--mint); }
+    .split-box.is-not-saved .split-title { color: var(--err); }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+
+    .split-box.is-not-saved .bullet-list li::before,
+    .bullet-list.is-err li::before {
+      background: var(--err);
+    }
+
+    .bullet-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Pipeline Steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--mint));
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-body h3 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .step-body p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Storage & TTL Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mint);
+      background: rgba(8, 127, 140, 0.1);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    td strong { color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+
+    .ttl-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--mint);
+      background: rgba(90, 170, 149, 0.12);
+      border: 1px solid rgba(90, 170, 149, 0.28);
+      white-space: nowrap;
+    }
+
+    /* Callout Banners */
+    .callout {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .callout.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #F3D9A4;
+    }
+
+    .callout.is-err {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: #F8C5C5;
+    }
+
+    .callout.is-mint {
+      background: rgba(90, 170, 149, 0.09);
+      border: 1px solid rgba(90, 170, 149, 0.28);
+      color: var(--text);
+    }
+
+    .callout svg { width: 17px; height: 17px; flex-shrink: 0; margin-top: 2px; }
+    .callout.is-warn svg { color: var(--warn); }
+    .callout.is-err svg { color: var(--err); }
+    .callout.is-mint svg { color: var(--mint); }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--muted-dim);
+    }
+
+    .footer-cta {
+      color: var(--mint);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-cta:hover { text-decoration: underline; }
+
+    @media (max-width: 720px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 420px) {
+      .live-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Privacy page navigation">
+    <div class="topbar-inner">
+      <a class="back-pill" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Back to {{BRAND_NAME}}</span>
+      </a>
+      <span class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{{TTL_LABEL}} TTL · {{PAIR_TIMEOUT_SEC}}s Temp Wipe</span>
+      </span>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="hero">
+      <div class="kicker">Privacy &amp; Data Transparency</div>
+      <h1>How {{BRAND_NAME}} Handles Your Data</h1>
+      <p>
+        This server is an independent, ephemeral WhatsApp pairing bridge. Below is the exact breakdown of what is saved, what is never collected, where files go, how long data lives (TTL), how to revoke access instantly, and important risk disclosures.
+      </p>
+      <div class="toc-row">
+        <a class="toc-chip" href="#what-we-save">Saved vs. Not Saved</a>
+        <a class="toc-chip" href="#file-lifecycle">Where Files Go &amp; TTL</a>
+        <a class="toc-chip" href="#how-to-use">How Linking Works</a>
+        <a class="toc-chip" href="#security-revoke">Revoke Access</a>
+        <a class="toc-chip" href="#disclaimer">Disclaimer &amp; Risk</a>
+      </div>
+    </header>
+
+    <!-- At-a-Glance Strip -->
+    <section class="metrics-grid" aria-label="Key privacy limits">
+      <div class="metric-card">
+        <span class="metric-label">Session Inactivity TTL</span>
+        <span class="metric-val">{{TTL_LABEL}}</span>
+        <span class="metric-sub">Auto-purged from MongoDB when unused.</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Temp Disk Lifetime</span>
+        <span class="metric-val">&le; {{PAIR_TIMEOUT_SEC}}s</span>
+        <span class="metric-sub">Wiped immediately on finish, timeout, or boot.</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Chats &amp; Media Stored</span>
+        <span class="metric-val">Zero</span>
+        <span class="metric-sub">History sync disabled; socket closes after link.</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">WhatsApp Delivery</span>
+        <span class="metric-val">2 Plain DMs</span>
+        <span class="metric-sub">Only to your own account. No ads or group joins.</span>
+      </div>
+    </section>
+
+    <!-- 1. What We Save vs. What We Never Save -->
+    <section class="doc-section" id="what-we-save">
+      <div class="section-head">
+        <div class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h2>What Data We Save vs. What We Never Save</h2>
+      </div>
+      <p class="section-intro">
+        We store only the minimum credentials needed for your WhatsApp bot to retrieve <code>creds.json</code> using your private Session ID.
+      </p>
+
+      <div class="split-grid">
+        <div class="split-box is-saved">
+          <div class="split-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>What Is Saved</span>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>Random Session ID:</strong> A cryptographically random 20-character alphanumeric key with the configured tag (<code>{{SESSION_TAG}}</code>) embedded at a random offset.</li>
+            <li><strong><code>creds.json</code> Auth Payload:</strong> The WhatsApp companion handshake object so your bot can authenticate without re-scanning.</li>
+            <li><strong><code>createdAt</code> &amp; <code>lastFetched</code> Dates:</strong> Used exclusively to power MongoDB's automatic <strong>{{TTL_LABEL}}</strong> inactivity expiration index.</li>
+            <li><strong>Anonymous Global Counters:</strong> Two aggregate integer totals (<code>Total Connected</code> and <code>Active Sessions</code>) with zero phone numbers, names, or user identifiers attached.</li>
+            <li><strong>Short-Lived Pairing Progress:</strong> Temporary in-memory status for the active browser pairing session (auto-cleared within 3 minutes; never written to the database).</li>
+          </ul>
+        </div>
+
+        <div class="split-box is-not-saved">
+          <div class="split-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>What We Never Save</span>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>Zero Messages, Chats, Media, or Contacts:</strong> History sync and online presence are disabled, and the pairing socket disconnects immediately after sending your Session ID.</li>
+            <li><strong>No Phone Numbers in the Database:</strong> Your phone number is used only while requesting the Pair Code and is never stored in MongoDB.</li>
+            <li><strong>No Signal Per-Contact Keys:</strong> Transient key files (<code>pre-key</code>, <code>sender-key</code>, <code>session-*.json</code>) generated during pairing are never uploaded to MongoDB and are deleted from disk right away.</li>
+            <li><strong>No Cookies, Analytics, or Ad Trackers:</strong> Zero browser cookies, zero tracking pixels, and zero third-party analytics scripts.</li>
+            <li><strong>No Spam or Forced Actions:</strong> Never joins groups or channels, never sends promotional cards, and never messages any contact other than your own Saved Messages.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Where Every File & Record Goes + Exact TTL -->
+    <section class="doc-section" id="file-lifecycle">
+      <div class="section-head">
+        <div class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <h2>Where Files Go, Retention Time &amp; TTL Deletion</h2>
+      </div>
+      <p class="section-intro">
+        Every piece of data has a strict storage location and automatic expiration window. Nothing lingers indefinitely on disk.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data / File</th>
+              <th>Where It Lives</th>
+              <th>Lifetime / TTL</th>
+              <th>What Happens When Done / Expired</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pairing Auth Folder</strong><br /><code>./temp/&lt;rawId&gt;/</code></td>
+              <td>Ephemeral server disk during active pairing only</td>
+              <td><span class="ttl-badge">&le; {{PAIR_TIMEOUT_SEC}}s</span></td>
+              <td>Permanently deleted via <code>rm -rf</code> the moment pairing succeeds, fails, cancels, times out, or on server shutdown. A boot-time sweep also wipes any leftover folders after an unexpected crash.</td>
+            </tr>
+            <tr>
+              <td><strong>Stored Session Record</strong><br /><code>SessionID</code> + <code>creds</code></td>
+              <td>Isolated MongoDB database (<code>sessions</code> collection)</td>
+              <td><span class="ttl-badge">{{TTL_LABEL}} inactivity</span></td>
+              <td>MongoDB's native TTL index on <code>lastFetched</code> automatically deletes the document after <strong>{{TTL_LABEL}}</strong> without a fetch. Each valid <code>GET /getsession?id=...</code> refreshes <code>lastFetched</code> by another {{TTL_LABEL}}.</td>
+            </tr>
+            <tr>
+              <td><strong>Pair Status Cache</strong><br />Temporary job token</td>
+              <td>Temporary server memory (RAM only)</td>
+              <td><span class="ttl-badge">3 minutes</span></td>
+              <td>Auto-evicted from memory after 3 minutes (or immediately on restart) once browser polling completes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout is-mint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>
+          <strong>Why does <code>lastFetched</code> reset on fetch?</strong> When your bot restarts on a free ephemeral cloud host (like Koyeb or Render), it fetches <code>creds.json</code> via <code>GET /getsession?id=...</code>. Refreshing <code>lastFetched</code> keeps active bots running smoothly while unused or abandoned sessions self-destruct automatically after <strong>{{TTL_LABEL}}</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Step-by-Step Usage & Data Flow -->
+    <section class="doc-section" id="how-to-use">
+      <div class="section-head">
+        <div class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h2>How Linking Works (End-to-End Flow)</h2>
+      </div>
+      <div class="steps">
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Start via Pair Code or QR Scanner</h3>
+            <p>Choose <strong>Pair Code</strong> (enter your WhatsApp number with country code to receive an 8-character code) or <strong>QR Scanner</strong> (live auto-refreshing QR stream every ~20s). An isolated pairing session opens with a hard <strong>{{PAIR_TIMEOUT_SEC}}s</strong> lifetime.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Approve in WhatsApp &rarr; Linked Devices</h3>
+            <p>Approve the device link on your phone (displayed as <code>Ubuntu ({{BROWSER_NAME}})</code>). WhatsApp performs its standard handshake and issues fresh companion credentials into the temporary folder.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Atomic Save, 2 Plain DMs &amp; Immediate Disconnect</h3>
+            <p>Only <code>creds.json</code> is saved once to MongoDB under your new random Session ID. The server sends strictly <strong>2 plain text messages</strong> to your own WhatsApp (Message 1: copyable Session ID; Message 2: setup instructions + expiry), closes the WhatsApp socket, and deletes <code>./temp/&lt;rawId&gt;/</code>.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Paste Into Your Bot's <code>SESSION_ID</code></h3>
+            <p>Paste the Session ID into your bot's <code>.env</code> or cloud host Environment Variables. Your bot fetches <code>creds.json</code> from <code>/getsession?id=&lt;SESSION_ID&gt;</code> and connects directly to WhatsApp on its own.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Instant Revocation -->
+    <section class="doc-section" id="security-revoke">
+      <div class="section-head">
+        <div class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2>Keeping Your Session Safe &amp; Instant Revocation</h2>
+      </div>
+
+      <div class="callout is-warn" style="margin-top:0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>
+          <strong>Treat your Session ID like a password &amp; revoke anytime:</strong> Anyone with your Session ID can retrieve <code>creds.json</code> until it expires. Never commit it to public repositories or share screenshots. To <strong>revoke access immediately</strong> — even before the {{TTL_LABEL}} TTL finishes — open <strong>WhatsApp &rarr; Settings &rarr; Linked Devices</strong>, select <code>Ubuntu ({{BROWSER_NAME}})</code>, and tap <strong>Log Out</strong>. That cryptographically invalidates the session on WhatsApp's servers at once.
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Unofficial WhatsApp Disclaimer & User Risk -->
+    <section class="doc-section is-disclaimer" id="disclaimer">
+      <div class="section-head">
+        <div class="section-icon is-err" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h2>Unofficial Tool Disclaimer &amp; Account Risk</h2>
+      </div>
+      <ul class="bullet-list is-err">
+        <li><strong>Not Connected to or Supported by WhatsApp:</strong> {{BRAND_NAME}} is an independent, unofficial open-source utility. It is <strong>not affiliated with, endorsed by, connected to, or supported by WhatsApp LLC, Meta Platforms, Inc., or the WhatsApp team</strong> in any way.</li>
+        <li><strong>Use Strictly at Your Own Risk:</strong> Linking your WhatsApp account to third-party bridges or automated bots may violate WhatsApp's Terms of Service. By using this page, you acknowledge that you do so <strong>entirely at your own risk</strong> and accept full responsibility for any consequences.</li>
+        <li><strong>No Responsibility for Suspensions or Bans:</strong> The owner and operator of this page are <strong>not responsible or liable</strong> for any temporary or permanent WhatsApp account suspension, ban, restriction, or loss of access that may occur from using this service or any connected bot.</li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <span id="footer-text">{{FOOTER_TEXT}}</span>
+      <a class="footer-cta" href="/">&larr; Return to Pairing</a>
+    </footer>
+  </main>
+</body>
+</html>

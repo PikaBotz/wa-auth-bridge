@@ -2,7 +2,7 @@
 
 ## Module Layout
 
-* **`index.js`** — Express server bootstrap: prefers IPv4 DNS, attaches security headers, configurable CORS, JSON body cap (`16kb`), `/health`, `/api/pair`, `/api/stats`, `/api/config`, `/getsession` (plus optional `SESSION_FETCH_ALIAS`), legacy `/qr-code` & `/code`, standalone white-labeled pages (`/`, `/qr`, `/pair`, `/404`), and graceful `SIGINT`/`SIGTERM` shutdown.
+* **`index.js`** — Express server bootstrap: prefers IPv4 DNS, attaches security headers, configurable CORS, JSON body cap (`16kb`), `/health`, `/api/pair`, `/api/stats`, `/api/config`, `/getsession` (plus optional `SESSION_FETCH_ALIAS`), legacy `/qr-code` & `/code`, standalone white-labeled pages (`/`, `/qr`, `/pair`, `/privacy`, `/404`), and graceful `SIGINT`/`SIGTERM` shutdown.
 * **`config.js`** — 100% environment-driven configuration (`MONGODB_URL` has zero hardcoded fallback; all UI text, session tags, CORS origins, and container limits are configurable via `.env`).
 * **`db/sessionModel.js`** — Mongoose schemas (`Session`, `TotalSessions`, `LiveSessions`) isolated inside dedicated database `MONGODB_DB_NAME` (default `wa-auth-bridge`) with atomic counter helpers:
   * `Session.SessionID` enforces a `unique: true` index; `lastFetched` carries a MongoDB TTL index (`SESSION_TTL_DAYS`, default `15` days).
@@ -18,4 +18,4 @@
 * **`lib/id.js`** — Cryptographically secure `makeId()` (`crypto.randomBytes`), `buildPublicSessionId()`, `parsePublicSessionId()`, and `sanitizePhoneNumber()`.
 * **`lib/middleware.js`** — Zero-dependency security headers, `CORS_ORIGINS` allowlist, and bounded sliding-window IP rate limiter.
 * **`routes/{pair,session}.js`** — REST, SSE, white-label config, and legacy compatibility routers.
-* **`public/v1/{index,404}.html`** — Finalized responsive single-page UI (`v1`) dynamically hydrated via `GET /api/config` (with `BRAND_BADGE` as `<title>`). Future themes can be dropped into `public/v2/` and registered in `AVAILABLE_UI_VERSIONS` inside `config.js`.
+* **`public/v1/{index,privacy,404}.html`** — Finalized responsive single-page UI (`v1`) dynamically hydrated via `GET /api/config` (with `BRAND_BADGE` as `<title>`). Future themes can be dropped into `public/v2/` and registered in `AVAILABLE_UI_VERSIONS` inside `config.js`.

@@ -30,6 +30,7 @@ npm start
 Open **`http://localhost:8000`** in your browser:
 * **`/`** or **`/pair`** — Single-page UI opened on Phone Pairing (searchable 242-country picker + 7-digit validation)
 * **`/qr`** — Single-page UI opened directly on the live QR Scanner (synced 20s rotation bar)
+* **`/privacy`** (also `/privacy-policy`) — Privacy Policy, data storage lifecycle, TTL rules, usage guide, and unofficial-tool disclaimer (linked from the top-right **Privacy** pill)
 
 ---
 
