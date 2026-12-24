@@ -15,9 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Privacy & Usage Transparency Page (`/privacy`, `/privacy-policy`, `public/v1/privacy.html`, `lib/html.js`, `index.js`):** Added a server-side hydrated transparency page detailing what data is saved vs. never saved, `./temp/` disk cleanup, MongoDB `SESSION_TTL_DAYS` inactivity expiry, step-by-step linking flow, instant revocation steps, and an explicit WhatsApp non-affiliation / use-at-your-own-risk / no-liability disclaimer.
 - **Tappable Top-Right Privacy Pill (`public/v1/index.html`):** Added a fixed frosted **Privacy** button with a gentle periodic left-to-right shiny strip animation (`privacyShine`) and chevron indicator linking directly to `/privacy`.
 
-### Fixed
-- **Public Privacy Docs Redaction (`public/v1/privacy.html`, `lib/html.js`, `config.js`):** Removed internal rate-limit storage/window mechanics and server terminal logging behavior from the user-facing privacy page and public UI config so operational internals remain private.
-
 ---
 
 ## [1.0.2] - 2026-12-06
